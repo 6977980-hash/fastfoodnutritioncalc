@@ -11,6 +11,7 @@
     "values_origin": "Every item's calories, protein, carbohydrates, fat and sodium were checked against McDonald's official U.S. product nutrition data (mcdonalds.com) on 2026-09-25. On 2026-10-25 every existing item was re-checked against McDonald's live U.S. nutrition data (the item data behind mcdonalds.com's Nutrition Calculator) and all values still match; saturated fat, sugar and fiber and 88 new items were added from the same source.",
     "status": "verified",
     "last_reviewed": "2026-10-25",
+    "not_covered": "Some fountain sodas: McDonald's lists them both with and without ice, so only the drinks and sizes shown in the table are included.",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
     "addon_macros": "Sauce add-ons include full official nutrition. Other add-ons (extra cheese, bacon, mayonnaise, tartar sauce) use the official calorie value of that ingredient as listed in McDonald's ingredient breakdown; their protein, carbs, fat and sodium are not published and are not included.",
     "spot_checks": [],

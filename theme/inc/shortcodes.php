@@ -336,3 +336,18 @@ function ffnc_shortcode_related( $atts ) {
 	return ffnc_render_related_calculators( $slugs );
 }
 add_shortcode( 'ff_related_calculators', 'ffnc_shortcode_related' );
+
+/**
+ * [ff_last_checked brand="mcdonalds"] — the dataset's last official check
+ * date (meta.last_reviewed), so page prose and FAQs can't drift from the
+ * table note and the data source box (Dec 2026 audit: the McDonald's FAQ
+ * still said September 25 after the October 25 check).
+ */
+add_shortcode( 'ff_last_checked', function ( $atts ) {
+	$atts = shortcode_atts( array( 'brand' => '' ), $atts, 'ff_last_checked' );
+	$meta = ffnc_get_dataset_meta( sanitize_title( $atts['brand'] ) );
+	if ( empty( $meta['last_reviewed'] ) ) {
+		return '';
+	}
+	return '<time datetime="' . esc_attr( $meta['last_reviewed'] ) . '">' . esc_html( ffnc_format_review_date( $meta['last_reviewed'], 'F j, Y' ) ) . '</time>';
+} );

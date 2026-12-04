@@ -69,6 +69,10 @@
    {
     "find": "A Original Recipe chicken breast comes in at roughly 390 calories with about 39g of protein",
     "replace": "An Original Recipe chicken breast has 390 calories and 39g of protein"
+   },
+   {
+    "find": "Full Nutrition Guide (last updated October 2, 2026) and were checked line by line on October 11, 2026.",
+    "replace": "Full Nutrition Guide (last updated October 2, 2026) and were checked line by line on [ff_last_checked brand=\"kfc\"]."
    }
   ]
  },
@@ -183,6 +187,10 @@
    {
     "find": "These figures are approximate reference values compiled from publicly available nutrition information for standard U.S. menu preparations. Confirm exact, current figures using Taco Bell’s own official nutrition resources.",
     "replace": "The figures come from Taco Bell’s official U.S. nutrition information (the nutrition labels linked from each tacobell.com product page) and were checked line by line on September 25, 2026. Confirm current figures with Taco Bell, especially for allergies or medical diets."
+   },
+   {
+    "find": "product page) and were checked line by line on September 25, 2026.",
+    "replace": "product page) and were checked line by line on [ff_last_checked brand=\"taco-bell\"]."
    }
   ]
  },
@@ -326,6 +334,10 @@
    {
     "find": "These figures are approximate reference values compiled from publicly available nutrition information, including Five Guys’ own published nutrition and allergen guide. Portion sizes can vary by location, so confirm exact figures directly with Five Guys for precise tracking.",
     "replace": "The figures come from Five Guys’ official U.S. Nutrition & Allergen Guide (September 2026) and were checked on September 25, 2026. Five Guys lists nutrition by component, so burgers and the hot dog are the sum of the official bun and patty (or hot dog) values. Portions can vary, so confirm with Five Guys for allergies or medical diets."
+   },
+   {
+    "find": "Allergen Guide (September 2026) and were checked on September 25, 2026.",
+    "replace": "Allergen Guide (September 2026) and were checked on [ff_last_checked brand=\"five-guys\"]."
    }
   ]
  },
@@ -640,6 +652,10 @@
    {
     "find": "These figures are approximate reference values compiled from publicly available nutrition information for standard U.S. menu items. Recipes and portion sizes can vary by location, so check Dunkin’s own official nutrition resources for precise, current figures.",
     "replace": "The figures come from Dunkin’s official U.S. Nutrition Guide (last updated August 19, 2026) and were checked line by line on September 25, 2026. Recipes can vary by location, so confirm current figures with Dunkin’, especially for allergies or medical diets."
+   },
+   {
+    "find": "Nutrition Guide (last updated August 19, 2026) and were checked line by line on September 25, 2026.",
+    "replace": "Nutrition Guide (last updated September 21, 2026) and were checked line by line on [ff_last_checked brand=\"dunkin\"]."
    }
   ]
  },
@@ -788,6 +804,10 @@
    {
     "find": "breakfast menu at around 310 calories",
     "replace": "breakfast menu at 310 calories"
+   },
+   {
+    "find": "nutrition information on September 25, 2026, and the calculator, table and totals all use those same values.",
+    "replace": "nutrition information on [ff_last_checked brand=\"mcdonalds\"], and the calculator, table and totals all use those same values."
    }
   ]
  },

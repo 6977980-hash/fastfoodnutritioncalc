@@ -11,6 +11,7 @@
     "values_origin": "Every item was checked on 2026-10-25 against Pizza Hut's official U.S. nutrition menu that pizzahut.com links to from its nutrition page (Full Menu Nutrition, served through Nutritionix, last updated 10/23/2026). Pizza values are per slice of a Medium pizza; wing values are per wing; wing sauces are per wing.",
     "status": "verified",
     "last_reviewed": "2026-10-25",
+    "not_covered": "Cinnabon Mini Rolls: the official listing does not make clear whether its values are per roll or per order.",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
     "addon_macros": "Wing-sauce and marinara add-ons use Pizza Hut's published per-wing / per-cup nutrition, so all five nutrients are included in totals.",
     "spot_checks": [],

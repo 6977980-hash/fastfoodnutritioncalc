@@ -1169,6 +1169,16 @@
 
 		clearBtn.addEventListener('click', function () {
 			state.order = [];
+			// A preset link (?o=… or ?deal=…) would load the old order again on
+			// reload, so drop it once the order is cleared.
+			try {
+				var u = new URL(window.location.href);
+				if (u.searchParams.has('o') || u.searchParams.has('deal')) {
+					u.searchParams.delete('o');
+					u.searchParams.delete('deal');
+					window.history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+				}
+			} catch (e) { /* old browser: leave the URL */ }
 			renderOrder();
 			announce('Order cleared.');
 		});

@@ -284,9 +284,37 @@ function ffnc_item_page_url( $brand, $item_id ) {
 	return $g ? ffnc_generated_page_url( 'item:' . $brand . ':' . $g ) : '';
 }
 
-/** The generated-page key of a post, or ''. */
+/**
+ * The generated-page key of a post, or ''.
+ *
+ * Normally stored as _ffnc_gen post meta. Dec 2026 audit: 3 generated item
+ * pages (starbucks-plain-bagel, dunkin-double-chocolate-donut,
+ * kfc-original-recipe-chicken-breast) had no such meta, so they skipped the
+ * noindex keep-list, got the generic description and stayed in the sitemap.
+ * Fall back to the page-id map, then to the page's own shortcode.
+ */
 function ffnc_generated_key( $post_id ) {
-	return (string) get_post_meta( $post_id, '_ffnc_gen', true );
+	static $cache = array();
+	$post_id = (int) $post_id;
+	if ( isset( $cache[ $post_id ] ) ) {
+		return $cache[ $post_id ];
+	}
+	$key = (string) get_post_meta( $post_id, '_ffnc_gen', true );
+	if ( '' === $key && $post_id ) {
+		$found = array_search( $post_id, array_map( 'intval', ffnc_generated_page_ids() ), true );
+		if ( false !== $found ) {
+			$key = (string) $found;
+		} else {
+			$content = (string) get_post_field( 'post_content', $post_id );
+			if ( preg_match( '/^\[ff_(item|meal)_page key="([a-z0-9-]+:[a-z0-9-]+)"\]$/', trim( $content ), $m ) ) {
+				$key = $m[1] . ':' . $m[2];
+			} elseif ( preg_match( '/^\[ff_compare_page slug="([a-z0-9-]+)"\]$/', trim( $content ), $m ) ) {
+				$key = 'compare:' . $m[1];
+			}
+		}
+	}
+	$cache[ $post_id ] = $key;
+	return $key;
 }
 
 /**
