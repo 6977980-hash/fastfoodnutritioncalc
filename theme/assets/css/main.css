@@ -822,6 +822,7 @@ html[data-ffnc-theme="dark"] .ffnc-theme-toggle .ffnc-icon-moon { display: none;
 .ffnc-footer-brand { display: flex; align-items: center; gap: 8px; }
 .ffnc-footer-about .ffnc-site-title { color: #fff; font-weight: 800; }
 .ffnc-footer-about p { color: #9aa6bd; font-size: 0.88rem; margin-top: 10px; }
+.ffnc-footer-email a { color: #c9d3e6; text-decoration: underline; }
 .ffnc-footer-col h3, .ffnc-footer-heading { color: #fff; font-size: 0.95rem; margin-bottom: 12px; }
 .ffnc-footer-col ul { display: flex; flex-direction: column; gap: 8px; }
 .ffnc-footer-col a { color: #9aa6bd; font-size: 0.9rem; }

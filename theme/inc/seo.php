@@ -372,5 +372,9 @@ add_filter( 'robots_txt', function ( $output, $public ) {
 	if ( false === strpos( $output, 'Disallow: /?s=' ) ) {
 		$output = str_replace( "Allow: /wp-admin/admin-ajax.php\n", "Allow: /wp-admin/admin-ajax.php\nDisallow: /?s=\nDisallow: /search/\n", $output );
 	}
+	// Content Signals (contentsignals.org): allow search, opt out of AI training.
+	if ( false === strpos( $output, 'Content-Signal:' ) ) {
+		$output = preg_replace( '/^User-agent: \*\n/m', "User-agent: *\nContent-Signal: search=yes, ai-train=no\n", $output, 1 );
+	}
 	return $output;
 }, 20, 2 );

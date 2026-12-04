@@ -32,6 +32,7 @@
 				<span class="ffnc-site-title"><?php bloginfo( 'name' ); ?></span>
 			</span>
 			<p><?php esc_html_e( 'Free, independent calorie and nutrition calculators for U.S. fast food menus. For general information only — not medical advice, and not affiliated with any restaurant brand.', 'ffnc' ); ?></p>
+			<p class="ffnc-footer-email"><?php esc_html_e( 'Email:', 'ffnc' ); ?> <a href="mailto:<?php echo esc_attr( ffnc_contact_email() ); ?>"><?php echo esc_html( ffnc_contact_email() ); ?></a></p>
 		</div>
 
 		<nav class="ffnc-footer-col ffnc-footer-col-calculators" aria-label="<?php esc_attr_e( 'Tools', 'ffnc' ); ?>">
