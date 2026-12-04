@@ -34,6 +34,34 @@ function ffnc_site_owner() {
 	) );
 }
 
+/** Public contact address (shown on the Contact page and in the footer). */
+function ffnc_contact_email() {
+	return apply_filters( 'ffnc_contact_email', 'contact@fastfoodnutritioncalc.com' );
+}
+
+/**
+ * Extra Organization properties: public email, a contactPoint and the
+ * founder (whose LinkedIn is in the Person's sameAs). Only real details the
+ * owner gave; no phone or postal address.
+ *
+ * @return array
+ */
+function ffnc_organization_extras() {
+	$email   = ffnc_contact_email();
+	$contact = ffnc_page_url( 'contact' );
+	return array(
+		'email'        => $email,
+		'contactPoint' => array( array_filter( array(
+			'@type'             => 'ContactPoint',
+			'contactType'       => 'customer support',
+			'email'             => $email,
+			'url'               => $contact ? $contact : null,
+			'availableLanguage' => 'English',
+		) ) ),
+		'founder'      => array( '@id' => home_url( '/#owner' ) ),
+	);
+}
+
 /** schema.org Person for the owner, linked from posts and the About page. */
 function ffnc_owner_schema() {
 	$o     = ffnc_site_owner();
@@ -69,8 +97,14 @@ function ffnc_rank_math_owner_schema( $data ) {
 			}
 		}
 		$data['ffncOwner'] = ffnc_owner_schema();
-	} elseif ( is_page( 'about' ) ) {
+	} elseif ( is_page( 'about' ) || is_front_page() ) {
 		$data['ffncOwner'] = ffnc_owner_schema();
+	}
+	// Rank Math's Organization: add email/contactPoint/founder.
+	foreach ( $data as $key => $entity ) {
+		if ( is_array( $entity ) && isset( $entity['@id'] ) && home_url( '/#organization' ) === $entity['@id'] ) {
+			$data[ $key ] = array_merge( $entity, ffnc_organization_extras() );
+		}
 	}
 	return $data;
 }

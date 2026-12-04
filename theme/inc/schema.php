@@ -39,6 +39,8 @@ function ffnc_output_head_schema() {
 		),
 		'description' => __( 'Independent fast food nutrition calculators and nutrition data. Not affiliated with any restaurant brand.', 'ffnc' ),
 	);
+	$graph[ count( $graph ) - 1 ] = array_merge( end( $graph ), ffnc_organization_extras() );
+	$graph[] = ffnc_owner_schema();
 	$graph[] = array(
 		'@type'     => 'WebSite',
 		'@id'       => $site_id,
