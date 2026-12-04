@@ -178,9 +178,26 @@ for (const b of brands) {
 				assert.equal(typeof a.name, 'string');
 				assert.equal(typeof a.calories, 'number', `${b.slug}/${it.id}/${a.name}.calories`);
 				for (const k of ['protein', 'carbs', 'fat', 'sodium']) {
-					if (k in a) { assert.equal(typeof a[k], 'number', `${b.slug}/${it.id}/${a.name}.${k}`); assert.ok(a[k] >= 0); }
+					if (k in a) {
+						assert.equal(typeof a[k], 'number', `${b.slug}/${it.id}/${a.name}.${k}`);
+						// Removals ("No Cheese") take a part away: zero or negative, never more than the item has.
+						if (a.remove) { assert.ok(a[k] <= 0 && it[k] + a[k] >= 0, `${b.slug}/${it.id}/${a.name}.${k}`); } else { assert.ok(a[k] >= 0); }
+					}
+				}
+				if (a.remove) {
+					assert.ok(a.calories < 0, `${b.slug}/${it.id}/${a.name} removal must lower calories`);
+					assert.ok(a.source, `${b.slug}/${it.id}/${a.name} removal needs a source`);
 				}
 			}
+		}
+	});
+	test(`${b.slug}: size/count groups keep every item exactly once`, () => {
+		for (const c of b.data.categories) {
+			const g = calc.groupVariants(c.items);
+			const flat = g.flatMap(x => x.items);
+			assert.equal(flat.length, c.items.length);
+			assert.deepEqual(new Set(flat), new Set(c.items));
+			for (const x of g) { assert.equal(x.items.length, x.labels.length); }
 		}
 	});
 	if (b.data.meta.status === 'verified') {
@@ -383,4 +400,62 @@ test('page-catalog.json (meal, comparison and vegetarian pages) only uses real i
 	for (const [brand, list] of Object.entries(cat.vegetarian)) {
 		for (const id of list) { assert.ok(has(brand, id), 'vegetarian ' + brand + ':' + id); }
 	}
+});
+
+test('No Cheese on a McDonald\'s Cheeseburger equals the official Hamburger', () => {
+	const md = brands.find(b => b.slug === 'mcdonalds').data;
+	const cb = calc.itemById(md, 'cheeseburger');
+	const hb = calc.itemById(md, 'hamburger');
+	const noCheese = cb.addons.find(a => a.remove);
+	const t = calc.lineTotals({ item: cb, addons: [noCheese], qty: 1 });
+	for (const k of ['calories', 'protein', 'carbs', 'fat', 'sodium']) { assert.equal(t[k], hb[k], k); }
+});
+
+test('a removal never takes a line below zero', () => {
+	const item = { id: 'x', name: 'X', calories: 30, protein: 1, carbs: 2, fat: 1, sodium: 10 };
+	const t = calc.lineTotals({ item, addons: [{ name: 'No Bun', calories: -240, protein: -7, carbs: -35, fat: -8, sodium: -310, remove: true }], qty: 2 });
+	assert.deepEqual(t, { calories: 0, protein: 0, carbs: 0, fat: 0, sodium: 0 });
+});
+
+test('removals without sat fat / sugar / fiber do not mark those totals as missing', () => {
+	const md = brands.find(b => b.slug === 'mcdonalds').data;
+	const cb = calc.itemById(md, 'cheeseburger');
+	const ex = calc.extraTotals([{ item: cb, addons: cb.addons.filter(a => a.remove), qty: 1 }]);
+	assert.deepEqual(ex.sugar.missing, []);
+});
+
+test('variantOf reads sizes and counts', () => {
+	assert.deepEqual(calc.variantOf('French Fries (Large)'), { base: 'French Fries', label: 'Large' });
+	assert.deepEqual(calc.variantOf('Chicken McNuggets (10 pc)'), { base: 'Chicken McNuggets', label: '10 pc' });
+	assert.deepEqual(calc.variantOf('Large Cajun Fries'), { base: 'Cajun Fries', label: 'Large' });
+	assert.equal(calc.variantOf('Big Mac'), null);
+	assert.equal(calc.variantOf('McCrispy Snack Wrap (Spicy)'), null);
+});
+
+test('groupVariants sorts sizes small to large', () => {
+	const md = brands.find(b => b.slug === 'mcdonalds').data;
+	const fries = md.categories.find(c => c.items.some(i => /French Fries/.test(i.name)));
+	const g = calc.groupVariants(fries.items).find(x => x.base === 'French Fries');
+	assert.deepEqual(g.labels, ['Kids', 'Small', 'Medium', 'Large']);
+});
+
+test('parseQuestion reads plain-English orders', () => {
+	const md = brands.find(b => b.slug === 'mcdonalds').data;
+	const show = r => r.matched.map(m => m.qty + 'x ' + m.item.name);
+	assert.deepEqual(show(calc.parseQuestion('how many calories in 4 regular cheeseburgers and large fries?', md)), ['4x Cheeseburger', '1x French Fries (Large)']);
+	assert.deepEqual(show(calc.parseQuestion('a big mac and a medium fries and a coke', md)), ['1x Big Mac', '1x French Fries (Medium)', '1x Coca-Cola (Medium)']);
+	assert.deepEqual(show(calc.parseQuestion('20 mcnuggets and a double quarter pounder', md)), ['1x Chicken McNuggets (20 pc)', '1x Double Quarter Pounder with Cheese']);
+	assert.deepEqual(show(calc.parseQuestion('egg and cheese biscuit', md)), ['1x Egg and Cheese Biscuit']);
+	const r = calc.parseQuestion('big mac and large sprite', md);
+	assert.deepEqual(show(r), ['1x Big Mac']);
+	assert.deepEqual(r.unmatched, ['large sprite']);
+});
+
+test('parseQuestion: brand name, piece counts and "a" inside names', () => {
+	const cf = brands.find(b => b.slug === 'chick-fil-a').data;
+	const kfc = brands.find(b => b.slug === 'kfc').data;
+	const show = r => r.matched.map(m => m.qty + 'x ' + m.item.name);
+	assert.deepEqual(show(calc.parseQuestion('12 nuggets and a large waffle fries and chick fil a sandwich', cf)),
+		['1x Chick-fil-A Nuggets (12 ct)', '1x Waffle Potato Fries (Large)', '1x Chick-fil-A Chicken Sandwich']);
+	assert.deepEqual(show(calc.parseQuestion('kfc 8 piece tenders', kfc)), ['8x Original Recipe Tender (1 piece)']);
 });

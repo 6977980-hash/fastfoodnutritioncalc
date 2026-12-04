@@ -41,18 +41,31 @@ function ffnc_su_current_path() {
  * @return array<string,array{title:string,desc:string}>
  */
 function ffnc_su_seo_map() {
-	return array(
+	static $map = null;
+	if ( null !== $map ) {
+		return $map;
+	}
+	$map = array(
 		'calculators/panda-express-nutrition-calculator' => array(
 			'title' => 'Panda Express Calorie Calculator & Nutrition Counter',
 			'desc'  => 'Free Panda Express calorie calculator and nutrition counter. Build a bowl, plate or bigger plate and see calories, protein, carbs, fat and sodium from official U.S. data.',
 		),
+		// Bing's top pages (Dec 2026): numbers in the title, the new "type your order" box in the description.
+		'home' => array(
+			'title' => '', // Set in ffnc_su_seo_for_current(): counting items loads every dataset.
+			'desc'  => "Type your order (\"2 cheeseburgers and large fries\") and get calories, protein, carbs, fat and sodium at once. Official data for McDonald's, Chick-fil-A, KFC, Domino's and more U.S. chains.",
+		),
 		'calculators/mcdonalds-calories-calculator' => array(
-			'title' => "McDonald's Nutrition & Calorie Calculator (McD Macros)",
-			'desc'  => "Free McDonald's nutrition and calorie calculator. Add burgers, fries, drinks and sauces and see calories, protein, carbs, fat and sodium (macros) from official U.S. data.",
+			'title' => sprintf( "McDonald's Nutrition & Calorie Calculator: Big Mac %s Cal", ffnc_su_v( 'mcdonalds', 'big-mac' ) ),
+			'desc'  => sprintf( "Big Mac %s cal, 10 pc McNuggets %s cal, large fries %s cal. Type your McDonald's order or tap items, pick sizes, remove cheese and get calories, protein, carbs, fat and sodium.", ffnc_su_v( 'mcdonalds', 'big-mac' ), ffnc_su_v( 'mcdonalds', 'nuggets-10' ), ffnc_su_v( 'mcdonalds', 'fries-large' ) ),
 		),
 		'calculators/chick-fil-a-nutrition-calculator' => array(
-			'title' => 'Chick-fil-A (CFA) Calorie & Nutrition Calculator',
-			'desc'  => 'Free Chick-fil-A (CFA) calorie and nutrition calculator. Add sandwiches, nuggets, fries and sauces and see calories, protein, carbs, fat and sodium from official U.S. data.',
+			'title' => sprintf( 'Chick-fil-A Nutrition & Macro Calculator: Sandwich %s Cal', ffnc_su_v( 'chick-fil-a', 'chicken-sandwich' ) ),
+			'desc'  => sprintf( 'Chick-fil-A Chicken Sandwich %s cal, 8 ct nuggets %s cal, 8 ct grilled nuggets %s cal. Type your order or tap items to total calories, protein, carbs, fat and sodium (official U.S. data).', ffnc_su_v( 'chick-fil-a', 'chicken-sandwich' ), ffnc_su_v( 'chick-fil-a', 'nuggets-8' ), ffnc_su_v( 'chick-fil-a', 'grilled-nuggets-8' ) ),
+		),
+		'calculators/dunkin-calories-calculator' => array(
+			'title' => sprintf( "Dunkin' Calorie Calculator: Glazed Donut %s Cal + Coffee", ffnc_su_v( 'dunkin', 'glazed-donut' ) ),
+			'desc'  => sprintf( 'Glazed donut %s cal, medium iced coffee with cream & sugar %s cal. Pick donuts, coffee size and breakfast, or type your Dunkin\' order, and see calories, protein, carbs, fat and sodium.', ffnc_su_v( 'dunkin', 'glazed-donut' ), ffnc_su_v( 'dunkin', 'iced-coffee-cream-sugar-medium' ) ),
 		),
 		'calculators/chipotle-nutrition-calculator' => array(
 			'title' => 'Chipotle Nutrition & Calorie Calculator: Macros, Protein',
@@ -75,8 +88,8 @@ function ffnc_su_seo_map() {
 			'desc'  => 'Pizza Hut nutritional information per slice for every crust and size, plus wings, sides and desserts, with a free calorie calculator for your whole order.',
 		),
 		'calculators/dominos-calories-calculator' => array(
-			'title' => "Domino's Calorie Calculator (Cal-O-Meter Alternative)",
-			'desc'  => "Free Domino's calorie calculator: add pizza slices by crust, cheesy bread, wings and desserts and see calories, protein, carbs, fat and sodium from official data.",
+			'title' => sprintf( "Domino's Calorie Calculator: Large Cheese Slice %s Cal", ffnc_su_v( 'dominos', 'cheese-slice' ) ),
+			'desc'  => sprintf( "A large hand tossed cheese slice is %s calories, pepperoni %s. Add slices, wings and bread bites or type \"3 slices pepperoni\" to get calories, protein, carbs, fat and sodium.", ffnc_su_v( 'dominos', 'cheese-slice' ), ffnc_su_v( 'dominos', 'pepperoni-slice' ) ),
 		),
 		'calculators/kfc-calories-calculator' => array(
 			'title' => 'KFC Nutrition & Calorie Calculator: Chicken, Bowls, Sides',
@@ -87,6 +100,7 @@ function ffnc_su_seo_map() {
 			'desc'  => 'Free Taco Bell nutrition and calorie calculator. Add tacos, burritos, bowls and drinks and see calories, protein, carbs, fat and sodium from official U.S. data.',
 		),
 	);
+	return $map;
 }
 
 /**
@@ -95,7 +109,13 @@ function ffnc_su_seo_map() {
 function ffnc_su_seo_for_current() {
 	$map  = ffnc_su_seo_map();
 	$path = ffnc_su_current_path();
-	return isset( $map[ $path ] ) ? $map[ $path ] : null;
+	if ( ! isset( $map[ $path ] ) ) {
+		return null;
+	}
+	if ( 'home' === $path && '' === $map[ $path ]['title'] ) {
+		$map[ $path ]['title'] = sprintf( 'Fast Food Nutrition Calculator: %d Chains, %s+ Items', ffnc_su_brand_count(), ffnc_su_item_count_floor() );
+	}
+	return $map[ $path ];
 }
 
 add_filter( 'rank_math/frontend/title', function ( $title ) {
@@ -126,6 +146,26 @@ add_filter( 'pre_get_document_title', function ( $title ) {
 /* -------------------------------------------------------------------------
  * Extra sections
  * ---------------------------------------------------------------------- */
+
+/** How many chains have a calculator dataset. */
+function ffnc_su_brand_count() {
+	return count( (array) glob( FFNC_DIR . '/assets/data/*.json' ) );
+}
+
+/** Total menu items across datasets, rounded down to the hundred ("1,800"). */
+function ffnc_su_item_count_floor() {
+	static $out = null;
+	if ( null !== $out ) {
+		return $out;
+	}
+	$n = 0;
+	foreach ( (array) glob( FFNC_DIR . '/assets/data/*.json' ) as $file ) {
+		$slug = basename( $file, '.json' );
+		$n   += count( ffnc_get_brand_items( $slug ) );
+	}
+	$out = number_format( (int) ( floor( $n / 100 ) * 100 ) );
+	return $out;
+}
 
 /** Number from a dataset item, formatted ("" when missing). */
 function ffnc_su_v( $brand, $item_id, $field = 'calories' ) {

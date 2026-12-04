@@ -1075,6 +1075,22 @@ html[data-ffnc-theme="dark"] .ffnc-reviewed-list time { color: #4ade80; backgrou
 .ffnc-share { background: var(--ffnc-white); color: var(--ffnc-blue); border: 1px solid var(--ffnc-border); justify-self: start; }
 .ffnc-share:hover { background: var(--ffnc-bg); }
 
+/* "Type your order" box above the calculator, size picker, removals */
+.ffnc-ask { background: var(--ffnc-white); border: 1px solid var(--ffnc-border); border-radius: var(--ffnc-radius); box-shadow: var(--ffnc-shadow); padding: 14px 16px; margin: 0 0 16px; }
+.ffnc-ask-label { display: block; font-weight: 800; font-size: 1.02rem; color: var(--ffnc-ink); }
+.ffnc-ask-hint { margin: 2px 0 8px; font-size: 0.84rem; color: var(--ffnc-muted); }
+.ffnc-ask-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.ffnc-ask-row textarea { flex: 1 1 260px; min-width: 0; font: inherit; font-size: 0.95rem; padding: 9px 12px; border: 1px solid var(--ffnc-border); border-radius: 10px; background: var(--ffnc-white); color: var(--ffnc-ink); resize: vertical; }
+.ffnc-ask-row .ffnc-btn { align-self: flex-start; }
+.ffnc-ask-result:not(:empty) { margin-top: 10px; display: grid; gap: 6px; font-size: 0.9rem; }
+.ffnc-ask-total { margin: 0; font-size: 0.95rem; color: var(--ffnc-ink); }
+.ffnc-ask-total strong { font-size: 1.15rem; }
+.ffnc-ask-min { font-size: 0.8rem; color: var(--ffnc-muted); }
+.ffnc-ask-result .ffnc-btn { justify-self: start; }
+.ffnc-size-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 0.86rem; font-weight: 700; color: var(--ffnc-ink); }
+.ffnc-size-select { font: inherit; font-weight: 600; padding: 4px 8px; border: 1px solid var(--ffnc-border); border-radius: 8px; background: var(--ffnc-white); color: var(--ffnc-ink); max-width: 100%; }
+.ffnc-addon-remove { color: var(--ffnc-ink); }
+
 /* Cross-restaurant tools (assets/js/tools.js) and data pages (inc/tools.php) */
 .ffnc-tool { margin: 20px 0 28px; }
 .ffnc-tool-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 16px; align-items: end; background: var(--ffnc-white); border: 1px solid var(--ffnc-border); border-radius: var(--ffnc-radius); padding: 16px; box-shadow: var(--ffnc-shadow); }
