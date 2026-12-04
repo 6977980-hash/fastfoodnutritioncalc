@@ -12,6 +12,7 @@
     "values_origin": "Every item was checked on 2026-10-25 against the Food & Treats nutrition table on dairyqueen.com (the page states the information is current as of August 26, 2024). Local Favorites are sold only at some locations.",
     "status": "verified",
     "last_reviewed": "2026-10-25",
+    "not_covered": "The Parmesan Garlic 4-piece basket (its row is misaligned on the official page). Flamethrower limited-time items are not listed twice because they match the Spicy Chicken Strip Sandwich and baskets.",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
     "addon_macros": "Add-ons (bacon, extra patty, mayo, Swiss cheese, dipping sauces and malt) use Dairy Queen's published nutrition for each add-on, so all values are included in totals.",
     "spot_checks": [],

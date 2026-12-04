@@ -183,7 +183,7 @@ function ffnc_get_brands() {
 			'abbr'       => 'DQ',
 			'url'       => '/calculators/dairy-queen-nutrition-calculator/',
 			'title'     => 'Dairy Queen Nutrition Calculator',
-			'tagline'   => 'Blizzards, burgers and baskets — calories and macros for the full menu.',
+			'tagline'   => 'Blizzards, burgers and baskets — calories and macros for the menu items we cover.',
 			'live'      => true,
 		),
 		'popeyes'      => array(

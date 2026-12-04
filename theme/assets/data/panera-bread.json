@@ -12,6 +12,7 @@
     "values_origin": "Every item was checked on 2026-10-25 against Panera Bread's official U.S. Nutrition Guide (effective 9/2/2026) linked from panerabread.com. Salads and bowls are listed as served (with dressing); drink sizes are as Panera lists them.",
     "status": "verified",
     "last_reviewed": "2026-10-25",
+    "not_covered": "Catering and group sizes, drive-thru drinks served with ice, and no-nut salad variants.",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
     "addon_macros": "Add-ons (cream cheese, extra Caesar dressing) use Panera's published values for one portion, so all values are included in totals.",
     "spot_checks": [],

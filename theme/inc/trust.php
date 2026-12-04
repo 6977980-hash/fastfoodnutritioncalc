@@ -194,6 +194,9 @@ function ffnc_render_data_source_box( $slug ) {
 				<div><dt><?php esc_html_e( 'Market', 'ffnc' ); ?></dt><dd><?php echo esc_html( sprintf( /* translators: %s market */ __( '%s menu only — values differ in other countries', 'ffnc' ), $meta['market_label'] ) ); ?></dd></div>
 			<?php endif; ?>
 			<div><dt><?php esc_html_e( 'Items covered', 'ffnc' ); ?></dt><dd><?php echo esc_html( sprintf( /* translators: %d count */ _n( '%d menu item or size', '%d menu items and sizes', count( $items ), 'ffnc' ), count( $items ) ) ); ?></dd></div>
+			<?php if ( ! empty( $meta['not_covered'] ) ) : ?>
+				<div><dt><?php esc_html_e( 'Not covered', 'ffnc' ); ?></dt><dd><?php echo esc_html( $meta['not_covered'] ); ?></dd></div>
+			<?php endif; ?>
 			<div><dt><?php esc_html_e( 'Data source', 'ffnc' ); ?></dt><dd>
 				<?php if ( $verified ) : ?>
 					<?php esc_html_e( 'Official restaurant nutrition information', 'ffnc' ); ?>

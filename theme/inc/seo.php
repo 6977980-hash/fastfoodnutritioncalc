@@ -349,6 +349,21 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args ) {
 	return $args;
 } );
 
+/**
+ * The live sitemap is Rank Math's (sitemap_index.xml), which skips the core
+ * filters above. Dec 2026 audit: /category/nutrition-guides/ (1 post) was in
+ * category-sitemap.xml while its page says noindex. Apply the same rules.
+ */
+add_filter( 'rank_math/sitemap/entry', function ( $url, $type, $object ) {
+	if ( 'term' === $type && $object instanceof WP_Term && 'category' === $object->taxonomy && $object->count < 5 ) {
+		return false;
+	}
+	if ( 'post' === $type && $object && isset( $object->ID ) && '1' === get_post_meta( $object->ID, '_ffnc_noindex', true ) ) {
+		return false;
+	}
+	return $url;
+}, 10, 3 );
+
 /** lastmod for posts/pages so crawlers can see what changed. */
 add_filter( 'wp_sitemaps_posts_entry', function ( $entry, $post ) {
 	$entry['lastmod'] = get_post_modified_time( 'c', true, $post );

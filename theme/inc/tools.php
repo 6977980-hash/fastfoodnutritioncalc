@@ -379,6 +379,7 @@ function ffnc_render_item_rows_table( $rows, $caption, $extra_col = '', $flag_so
 			<th scope="col"><?php esc_html_e( 'Carbs', 'ffnc' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Sodium', 'ffnc' ); ?></th>
 			<?php if ( 'density' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Protein per 100 cal', 'ffnc' ); ?></th><?php endif; ?>
+			<?php if ( 'serving' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Serving as listed', 'ffnc' ); ?></th><?php endif; ?>
 			<?php if ( 'net-carbs' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Fiber', 'ffnc' ); ?></th><th scope="col"><?php esc_html_e( 'Sugar', 'ffnc' ); ?></th><th scope="col"><?php esc_html_e( 'Net carbs', 'ffnc' ); ?></th><?php endif; ?>
 		</tr></thead>
 		<tbody>
@@ -391,6 +392,7 @@ function ffnc_render_item_rows_table( $rows, $caption, $extra_col = '', $flag_so
 				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'carbs' ) ) . ( null === ffnc_num( $it, 'carbs' ) ? '' : 'g' ) ); ?></td>
 				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'sodium' ) ) . ( null === ffnc_num( $it, 'sodium' ) ? '' : 'mg' ) ); ?><?php if ( $flag_sodium && ffnc_num( $it, 'sodium' ) > $flag_sodium ) : ?> <span class="ffnc-flag-high"><?php esc_html_e( 'high sodium', 'ffnc' ); ?></span><?php endif; ?></td>
 				<?php if ( 'density' === $extra_col ) : ?><td><?php echo esc_html( ffnc_fmt_num( round( ffnc_num( $it, 'protein' ) / max( 1, ffnc_num( $it, 'calories' ) ) * 100, 1 ) ) . 'g' ); ?></td><?php endif; ?>
+				<?php if ( 'serving' === $extra_col ) : $ffnc_size = ffnc_split_item_size( $it['name'] )[1]; ?><td><?php echo esc_html( '' !== $ffnc_size ? $ffnc_size : __( 'one item', 'ffnc' ) ); ?></td><?php endif; ?>
 				<?php if ( 'net-carbs' === $extra_col ) : ?><td><?php echo esc_html( ffnc_fmt_g( ffnc_num( $it, 'fiber' ) ) ); ?></td><td><?php echo esc_html( ffnc_fmt_g( ffnc_num( $it, 'sugar' ) ) ); ?></td><td><?php echo esc_html( ffnc_fmt_g( ffnc_net_carbs( $it ) ) ); ?></td><?php endif; ?>
 			</tr>
 		<?php endforeach; ?>
@@ -583,11 +585,12 @@ add_shortcode( 'ff_nutrition_report', function () {
 			<li><strong><?php echo esc_html( ffnc_format_review_date( $latest, 'M j, Y' ) ); ?></strong> <?php esc_html_e( 'latest official check', 'ffnc' ); ?></li>
 		</ul>
 
-		<h2><?php esc_html_e( 'Highest-calorie single items', 'ffnc' ); ?></h2>
-		<?php echo ffnc_render_item_rows_table( ffnc_report_top( $mains, 'calories' ), __( 'Highest-calorie items', 'ffnc' ) ); // phpcs:ignore ?>
+		<h2><?php esc_html_e( 'Highest-calorie menu items, as sold', 'ffnc' ); ?></h2>
+		<p class="ffnc-goal-note"><?php esc_html_e( 'Each item is ranked at the serving size the chain lists it, so shareable sizes (such as 40-piece McNuggets) sit next to single sandwiches. Check the serving column before comparing two rows.', 'ffnc' ); ?></p>
+		<?php echo ffnc_render_item_rows_table( ffnc_report_top( $mains, 'calories' ), __( 'Highest-calorie menu items', 'ffnc' ), 'serving' ); // phpcs:ignore ?>
 
-		<h2><?php esc_html_e( 'Most sodium in one item', 'ffnc' ); ?></h2>
-		<?php echo ffnc_render_item_rows_table( ffnc_report_top( function ( $x ) use ( $mains ) { return $mains( $x ) && null !== ffnc_num( $x['item'], 'sodium' ); }, 'sodium' ), __( 'Highest-sodium items', 'ffnc' ) ); // phpcs:ignore ?>
+		<h2><?php esc_html_e( 'Most sodium per menu item, as sold', 'ffnc' ); ?></h2>
+		<?php echo ffnc_render_item_rows_table( ffnc_report_top( function ( $x ) use ( $mains ) { return $mains( $x ) && null !== ffnc_num( $x['item'], 'sodium' ); }, 'sodium' ), __( 'Highest-sodium menu items', 'ffnc' ), 'serving' ); // phpcs:ignore ?>
 
 		<h2><?php esc_html_e( 'Most protein per calorie (at least 20g protein)', 'ffnc' ); ?></h2>
 		<?php echo ffnc_render_item_rows_table( ffnc_report_top( function ( $x ) use ( $mains ) { return $mains( $x ) && ffnc_num( $x['item'], 'protein' ) >= 20; }, function ( $x ) { return ffnc_num( $x['item'], 'protein' ) / max( 1, ffnc_num( $x['item'], 'calories' ) ); } ), __( 'Most protein per calorie', 'ffnc' ), 'density' ); // phpcs:ignore ?>
