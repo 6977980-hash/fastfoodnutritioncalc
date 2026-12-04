@@ -819,7 +819,8 @@ function ffnc_shortcode_item_page( $atts ) {
 		$swap_r  = ffnc_item_swaps( $slug, $main );
 		$swaps   = $swap_r['items'];
 		$addons  = array_filter( (array) ( isset( $main['addons'] ) ? $main['addons'] : array() ), function ( $a ) { return ffnc_num( $a, 'calories' ) > 0; } );
-		if ( $swaps || $addons ) :
+		$removes = array_filter( (array) ( isset( $main['addons'] ) ? $main['addons'] : array() ), function ( $a ) { return ffnc_num( $a, 'calories' ) < 0; } );
+		if ( $swaps || $addons || $removes ) :
 			?>
 			<h2><?php echo esc_html( sprintf( /* translators: %s item */ __( 'How to make a %s order lighter', 'ffnc' ), $brand['name'] ) ); ?></h2>
 			<ul class="ffnc-list">
@@ -835,6 +836,9 @@ function ffnc_shortcode_item_page( $atts ) {
 						) );
 						?>
 					</li>
+				<?php endforeach; ?>
+				<?php foreach ( $removes as $a ) : ?>
+					<li><?php echo esc_html( sprintf( /* translators: 1 change 2 calories 3 fat */ __( 'Order it “%1$s”: %2$s fewer calories and %3$sg less fat.', 'ffnc' ), $a['name'], ffnc_fmt_num( abs( ffnc_num( $a, 'calories' ) ) ), ffnc_fmt_num( abs( ffnc_num( $a, 'fat' ) ) ) ) ); ?></li>
 				<?php endforeach; ?>
 				<?php foreach ( $addons as $a ) : ?>
 					<li><?php echo esc_html( sprintf( /* translators: 1 add-on 2 calories */ __( '“%1$s” adds %2$s calories.', 'ffnc' ), $a['name'], ffnc_fmt_num( ffnc_num( $a, 'calories' ) ) ) ); ?></li>

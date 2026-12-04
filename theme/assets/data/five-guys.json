@@ -135,6 +135,19 @@
               "sat_fat": 0,
               "sugar": 10,
               "fiber": 0
+            },
+            {
+              "name": "No Bun",
+              "calories": -240,
+              "protein": -7,
+              "carbs": -35,
+              "fat": -8,
+              "sodium": -310,
+              "sat_fat": -3,
+              "sugar": -6,
+              "fiber": -1,
+              "remove": true,
+              "source": "Five Guys official Nutrition & Allergen Guide (September 2026): bun listed as its own component."
             }
           ],
           "sat_fat": 11,
@@ -237,6 +250,19 @@
               "sat_fat": 0,
               "sugar": 10,
               "fiber": 0
+            },
+            {
+              "name": "No Bun",
+              "calories": -240,
+              "protein": -7,
+              "carbs": -35,
+              "fat": -8,
+              "sodium": -310,
+              "sat_fat": -3,
+              "sugar": -6,
+              "fiber": -1,
+              "remove": true,
+              "source": "Five Guys official Nutrition & Allergen Guide (September 2026): bun listed as its own component."
             }
           ],
           "sat_fat": 19,
@@ -301,6 +327,19 @@
               "sat_fat": 0,
               "sugar": 4,
               "fiber": 0
+            },
+            {
+              "name": "No Bun",
+              "calories": -220,
+              "protein": -6,
+              "carbs": -33,
+              "fat": -7,
+              "sodium": -290,
+              "sat_fat": -2,
+              "sugar": -6,
+              "fiber": -1,
+              "remove": true,
+              "source": "Five Guys official Nutrition & Allergen Guide (September 2026): bun listed as its own component."
             }
           ],
           "sat_fat": 14,

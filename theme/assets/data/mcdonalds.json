@@ -61,6 +61,16 @@
             {
               "name": "No Pickles",
               "calories": 0
+            },
+            {
+              "name": "No Cheese",
+              "calories": -50,
+              "protein": -3,
+              "carbs": -1,
+              "fat": -4,
+              "sodium": -210,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
           ],
           "source_url": "https://www.mcdonalds.com/us/en-us/product/big-mac.html"
@@ -88,6 +98,16 @@
             {
               "name": "No Onions",
               "calories": 0
+            },
+            {
+              "name": "No Cheese (2 slices)",
+              "calories": -100,
+              "protein": -6,
+              "carbs": -2,
+              "fat": -8,
+              "sodium": -420,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
           ],
           "source_url": "https://www.mcdonalds.com/us/en-us/product/quarter-pounder-with-cheese.html"
@@ -103,7 +123,18 @@
           "sat_fat": 20,
           "sugar": 10,
           "fiber": 2,
-          "addons": [],
+          "addons": [
+            {
+              "name": "No Cheese (2 slices)",
+              "calories": -100,
+              "protein": -6,
+              "carbs": -2,
+              "fat": -8,
+              "sodium": -420,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+            }
+          ],
           "source_url": "https://www.mcdonalds.com/dnaapp/itemDetails?country=US&language=en&showLiveData=true&item=200476"
         },
         {
@@ -121,6 +152,16 @@
             {
               "name": "Extra Cheese (1 slice)",
               "calories": 50
+            },
+            {
+              "name": "No Cheese",
+              "calories": -50,
+              "protein": -3,
+              "carbs": -1,
+              "fat": -4,
+              "sodium": -210,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
           ],
           "source_url": "https://www.mcdonalds.com/us/en-us/product/mcdouble.html"
@@ -144,6 +185,16 @@
             {
               "name": "No Pickles",
               "calories": 0
+            },
+            {
+              "name": "No Cheese",
+              "calories": -50,
+              "protein": -3,
+              "carbs": -1,
+              "fat": -4,
+              "sodium": -210,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
           ],
           "source_url": "https://www.mcdonalds.com/us/en-us/product/cheeseburger.html"
@@ -224,7 +275,18 @@
           "sat_fat": 14,
           "sugar": 11,
           "fiber": 3,
-          "addons": []
+          "addons": [
+            {
+              "name": "No Cheese (2 slices)",
+              "calories": -100,
+              "protein": -6,
+              "carbs": -2,
+              "fat": -8,
+              "sodium": -420,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+            }
+          ]
         },
         {
           "id": "bacon-quarter-pounder-cheese",
@@ -237,7 +299,18 @@
           "sat_fat": 15,
           "sugar": 10,
           "fiber": 3,
-          "addons": []
+          "addons": [
+            {
+              "name": "No Cheese (2 slices)",
+              "calories": -100,
+              "protein": -6,
+              "carbs": -2,
+              "fat": -8,
+              "sodium": -420,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+            }
+          ]
         },
         {
           "id": "double-cheeseburger",
@@ -250,7 +323,18 @@
           "sat_fat": 11,
           "sugar": 6,
           "fiber": 2,
-          "addons": []
+          "addons": [
+            {
+              "name": "No Cheese (2 slices)",
+              "calories": -100,
+              "protein": -6,
+              "carbs": -2,
+              "fat": -8,
+              "sodium": -420,
+              "remove": true,
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+            }
+          ]
         },
         {
           "id": "daily-double",

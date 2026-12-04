@@ -23,6 +23,7 @@
   },
   "categories": [
     {
+      "id": "hot-coffee-espresso",
       "name": "Hot Coffee & Espresso",
       "items": [
         {
@@ -1092,6 +1093,7 @@
       ]
     },
     {
+      "id": "cold-coffee-espresso",
       "name": "Cold Coffee & Espresso",
       "items": [
         {
@@ -2679,6 +2681,7 @@
       ]
     },
     {
+      "id": "protein-drinks",
       "name": "Protein Drinks",
       "items": [
         {
@@ -3482,6 +3485,7 @@
       ]
     },
     {
+      "id": "chai-matcha",
       "name": "Chai & Matcha",
       "items": [
         {
@@ -4285,6 +4289,7 @@
       ]
     },
     {
+      "id": "hot-iced-tea",
       "name": "Hot & Iced Tea",
       "items": [
         {
@@ -4962,6 +4967,7 @@
       ]
     },
     {
+      "id": "refreshers",
       "name": "Refreshers",
       "items": [
         {
@@ -5891,6 +5897,7 @@
       ]
     },
     {
+      "id": "frappuccino-blended-beverages",
       "name": "Frappuccino Blended Beverages",
       "items": [
         {
@@ -6540,6 +6547,7 @@
       ]
     },
     {
+      "id": "hot-chocolate-lemonade-more",
       "name": "Hot Chocolate, Lemonade & More",
       "items": [
         {
@@ -6839,6 +6847,7 @@
       ]
     },
     {
+      "id": "breakfast",
       "name": "Breakfast",
       "items": [
         {
@@ -7180,6 +7189,7 @@
       ]
     },
     {
+      "id": "bakery-treats",
       "name": "Bakery & Treats",
       "items": [
         {
@@ -7479,6 +7489,7 @@
       ]
     },
     {
+      "id": "lunch",
       "name": "Lunch",
       "items": [
         {
