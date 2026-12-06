@@ -9,7 +9,7 @@
     "source_url": "https://www.chick-fil-a.com/nutrition-allergens",
     "allergen_url": "https://www.chick-fil-a.com/nutrition-allergens",
     "source_type": "Official restaurant nutrition information",
-    "values_origin": "Every item was checked on 2026-09-25 against chick-fil-a.com (Nutrition & Allergens page and individual menu-item pages). On 2026-10-11 the two chicken sandwiches were re-checked and 11 items were added and checked. Salads are listed as Chick-fil-A serves them, including the default chicken and dressing. On 2026-10-25 saturated fat, sugar and fiber, sauce sodium and 50 new items were added from Chick-fil-A's official Nutrition & Allergens table (chick-fil-a.com/nutrition-allergens, read 2026-10-25); all existing core values still match it. Saturated fat, sugar and fiber are listed only for the standard size the table shows.",
+    "values_origin": "Every item was checked on 2026-09-25 against chick-fil-a.com (Nutrition & Allergens page and individual menu-item pages). On 2026-10-11 the two chicken sandwiches were re-checked and 11 items were added and checked. Salads are listed as Chick-fil-A serves them, including the default chicken and dressing. On 2026-10-25 saturated fat, sugar and fiber, sauce sodium and 50 new items were added from Chick-fil-A's official Nutrition & Allergens table (chick-fil-a.com/nutrition-allergens, read 2026-10-25); all existing core values still match it. On 2026-12-06 saturated fat, sugar and fiber were added for the 12 ct Nuggets, 12 ct Grilled Nuggets and Small and Large Waffle Potato Fries from the size options in the same official table, and their other values were re-checked and still match.",
     "status": "verified",
     "last_reviewed": "2026-10-25",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
@@ -297,6 +297,9 @@
           "carbs": 16,
           "fat": 17,
           "sodium": 1820,
+          "sat_fat": 3.5,
+          "sugar": 1,
+          "fiber": 0,
           "addons": [
             {
               "name": "Chick-fil-A Sauce (1 container)",
@@ -424,6 +427,9 @@
           "carbs": 2,
           "fat": 4.5,
           "sodium": 660,
+          "sat_fat": 1,
+          "sugar": 1,
+          "fiber": 0,
           "addons": [],
           "source_url": "https://www.chick-fil-a.com/nutrition-allergens"
         },
@@ -455,6 +461,9 @@
           "carbs": 35,
           "fat": 19,
           "sodium": 190,
+          "sat_fat": 3,
+          "sugar": 1,
+          "fiber": 4,
           "addons": [],
           "source_url": "https://www.chick-fil-a.com/nutrition-allergens"
         },
@@ -479,6 +488,9 @@
           "carbs": 65,
           "fat": 35,
           "sodium": 340,
+          "sat_fat": 5,
+          "sugar": 1,
+          "fiber": 7,
           "addons": [],
           "source_url": "https://www.chick-fil-a.com/nutrition-allergens"
         },

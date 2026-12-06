@@ -117,7 +117,7 @@ add_shortcode( 'ff_site_owner', function () {
 	return '<section class="ffnc-owner" aria-labelledby="ffnc-owner-title"><h2 id="ffnc-owner-title">' . esc_html__( 'Who runs this site', 'ffnc' ) . '</h2>' .
 		'<p><strong>' . esc_html( $o['name'] ) . '</strong> · ' . esc_html( $o['role'] ) . '</p>' .
 		'<p>' . esc_html( $o['bio'] ) . $link . '</p>' .
-		'<p>' . esc_html( sprintf( /* translators: %s name */ __( '%s writes the guides, builds the calculators and checks every dataset against the restaurant’s official nutrition information. No dietitian or medical professional reviews the site at the moment.', 'ffnc' ), $o['name'] ) ) . '</p></section>';
+		'<p>' . esc_html( sprintf( /* translators: %s name */ __( '%s writes the guides, builds the calculators and checks every dataset against the restaurant’s official nutrition information.', 'ffnc' ), $o['name'] ) ) . '</p></section>';
 } );
 
 /**

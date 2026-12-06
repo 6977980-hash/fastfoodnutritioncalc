@@ -994,5 +994,70 @@
   "meta": {
    "_ffnc_meta_description": "Eating less on Ozempic, Wegovy, Mounjaro or Zepbound? How to pick small fast food orders that still give you protein, with the best items from 18 chains."
   }
+ },
+ {
+  "page": "diabetic-friendly-fast-food",
+  "title": {
+   "find": "Lower-Carb Fast Food for Diabetes: Mains Under 30g Carbs",
+   "replace": "Lower-Carb Fast Food for Diabetes: Mains With 30g Carbs or Less"
+  },
+  "changes": [
+   {
+    "find": "Where a restaurant publishes fiber and sugar, the table also shows them and the net carbs (total carbohydrate minus fiber); a dash means the restaurant does not publish that value.",
+    "replace": "If you use insulin, follow the carb-counting plan from your care team.",
+    "insert_after": "<p>The table shows total carbohydrate, the number to check first on a nutrition label. The 30g cut-off is only a browsing filter: your whole order counts, including sauces, sides and drinks. Fiber and sugar are shown where we have them; a dash means we do not have that value yet.</p>"
+   }
+  ],
+  "meta": {
+   "_ffnc_seo_title": "Lower-Carb Fast Food for Diabetes: Mains With 30g Carbs or Less"
+  }
+ },
+ {
+  "page": "low-sodium-fast-food",
+  "title": {
+   "find": "Lower-Sodium Fast Food: Mains Under 600mg Sodium",
+   "replace": "Lower-Sodium Fast Food: Mains With 600mg Sodium or Less"
+  },
+  "changes": [],
+  "meta": {
+   "_ffnc_seo_title": "Lower-Sodium Fast Food: Main Items With 600mg Sodium or Less"
+  }
+ },
+ {
+  "page": "fast-food-on-glp-1-small-portions",
+  "post_type": "post",
+  "changes": [
+   {
+    "find": "So the most useful fast food items are small ones with a high protein share.",
+    "replace": "So it helps to look for small items with a high protein share."
+   },
+   {
+    "find": "<p>These items are 400 calories or less with at least 15g of protein, ranked by protein per calorie:</p>",
+    "replace": "<h3>Menu items ranked by protein per 100 calories</h3>\n<p>The 400-calorie and 15g-protein limits are this site’s own filters. The ranking looks at protein only, so check the sodium column too: some small items are very salty.</p>"
+   },
+   {
+    "find": "Many items keep well. Ordering a normal size and eating half is fine.",
+    "replace": "Ordering a normal size and eating half is fine. Put the leftovers in the fridge within 2 hours, or within 1 hour if it is above 90°F (32°C), and eat them within 3 to 4 days."
+   },
+   {
+    "find": "Follow the eating plan from your doctor, prescriber or dietitian, especially on how much protein and how many calories you should aim for.",
+    "replace": "Follow the eating plan from your doctor, prescriber or dietitian, especially on how much protein and how many calories you should aim for.",
+    "insert_after": "<p><strong>When to call your doctor:</strong> food tips cannot fix side effects. Contact your doctor or prescriber right away if you keep vomiting, cannot keep liquids down, or have severe stomach pain that does not go away. Get urgent care if the pain is severe or you show signs of dehydration, such as dizziness or very little urine.</p>"
+   },
+   {
+    "find": "MedlinePlus: Semaglutide",
+    "replace": "MedlinePlus: Semaglutide",
+    "insert_after": "<li><a href=\"https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety\" rel=\"noopener\" target=\"_blank\">USDA FSIS: Leftovers and Food Safety</a></li>"
+   }
+  ]
+ },
+ {
+  "page": "about",
+  "changes": [
+   {
+    "find": "We’re not a medical or dietary advice service, and no dietitian or medical professional reviews this site.",
+    "replace": "We’re not a medical or dietary advice service."
+   }
+  ]
  }
 ]
