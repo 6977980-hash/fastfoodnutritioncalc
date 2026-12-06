@@ -316,7 +316,7 @@ function ffnc_goal_definitions() {
 			'filter' => function ( $i ) { return null !== $i['carbs'] && $i['carbs'] <= 30; },
 			// Mains over 1,500mg of sodium go last, whatever their protein.
 			'sort'   => function ( $a, $b ) { return ( ( $a['sodium'] > 1500 ) <=> ( $b['sodium'] > 1500 ) ) ?: ( $b['protein'] <=> $a['protein'] ) ?: ( $a['carbs'] <=> $b['carbs'] ); },
-			'note'   => __( 'Main items with 30g of carbohydrate or less as served, most protein first; items over 1,500mg of sodium are listed last and items over 1,000mg are marked. The 30g cut-off is this site’s own, not a medical target.', 'ffnc' ),
+			'note'   => __( 'Main items with 30g of total carbohydrate or less as served, most protein first; items over 1,500mg of sodium are listed last and items over 1,000mg are marked. The 30g cut-off is only this site’s browsing filter, not a medical target: your whole order counts, including sauces, sides and drinks.', 'ffnc' ),
 			'flag_sodium' => 1000,
 		),
 		'carb-extras'   => array(
@@ -328,7 +328,9 @@ function ffnc_goal_definitions() {
 		'small-portion' => array(
 			'filter' => function ( $i ) { return $i['calories'] <= 400 && $i['protein'] >= 15; },
 			'sort'   => function ( $a, $b ) { return ( $b['protein'] / max( 1, $b['calories'] ) ) <=> ( $a['protein'] / max( 1, $a['calories'] ) ); },
-			'note'   => __( 'Smaller main items (400 calories or less) with at least 15g of protein, ranked by protein per calorie.', 'ffnc' ),
+			'note'   => __( 'Ranked by protein per 100 calories, among main items with 400 calories or less and at least 15g of protein (this site’s own filters). The ranking looks at protein only, not overall suitability, so check the sodium too: items over 1,000mg are marked, and the % is of the 2,300mg daily limit.', 'ffnc' ),
+			'flag_sodium' => 1000,
+			'sodium_dv'   => true,
 		),
 	);
 }
@@ -365,7 +367,7 @@ function ffnc_goal_rows( $goal, $limit = 40 ) {
 	return array_slice( $rows, 0, $limit );
 }
 
-function ffnc_render_item_rows_table( $rows, $caption, $extra_col = '', $flag_sodium = 0 ) {
+function ffnc_render_item_rows_table( $rows, $caption, $extra_col = '', $flag_sodium = 0, $sodium_dv = false ) {
 	ob_start();
 	?>
 	<div class="ffnc-table-scroll" tabindex="0" role="region" aria-label="<?php echo esc_attr( $caption ); ?>">
@@ -376,10 +378,11 @@ function ffnc_render_item_rows_table( $rows, $caption, $extra_col = '', $flag_so
 			<th scope="col"><?php esc_html_e( 'Restaurant', 'ffnc' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Calories', 'ffnc' ); ?></th>
 			<th scope="col"><?php esc_html_e( 'Protein', 'ffnc' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'Carbs', 'ffnc' ); ?></th>
-			<th scope="col"><?php esc_html_e( 'Sodium', 'ffnc' ); ?></th>
+			<th scope="col"><?php echo in_array( $extra_col, array( 'net-carbs', 'fiber-sugar' ), true ) ? esc_html__( 'Total carbs', 'ffnc' ) : esc_html__( 'Carbs', 'ffnc' ); ?></th>
+			<th scope="col"><?php echo $sodium_dv ? esc_html__( 'Sodium (% of 2,300mg)', 'ffnc' ) : esc_html__( 'Sodium', 'ffnc' ); ?></th>
 			<?php if ( 'density' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Protein per 100 cal', 'ffnc' ); ?></th><?php endif; ?>
 			<?php if ( 'serving' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Serving as listed', 'ffnc' ); ?></th><?php endif; ?>
+			<?php if ( 'fiber-sugar' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Fiber', 'ffnc' ); ?></th><th scope="col"><?php esc_html_e( 'Sugar', 'ffnc' ); ?></th><?php endif; ?>
 			<?php if ( 'net-carbs' === $extra_col ) : ?><th scope="col"><?php esc_html_e( 'Fiber', 'ffnc' ); ?></th><th scope="col"><?php esc_html_e( 'Sugar', 'ffnc' ); ?></th><th scope="col"><?php esc_html_e( 'Net carbs', 'ffnc' ); ?></th><?php endif; ?>
 		</tr></thead>
 		<tbody>
@@ -390,9 +393,10 @@ function ffnc_render_item_rows_table( $rows, $caption, $extra_col = '', $flag_so
 				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'calories' ) ) ); ?></td>
 				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'protein' ) ) . 'g' ); ?></td>
 				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'carbs' ) ) . ( null === ffnc_num( $it, 'carbs' ) ? '' : 'g' ) ); ?></td>
-				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'sodium' ) ) . ( null === ffnc_num( $it, 'sodium' ) ? '' : 'mg' ) ); ?><?php if ( $flag_sodium && ffnc_num( $it, 'sodium' ) > $flag_sodium ) : ?> <span class="ffnc-flag-high"><?php esc_html_e( 'high sodium', 'ffnc' ); ?></span><?php endif; ?></td>
+				<td><?php echo esc_html( ffnc_fmt_num( ffnc_num( $it, 'sodium' ) ) . ( null === ffnc_num( $it, 'sodium' ) ? '' : 'mg' ) ); ?><?php if ( $sodium_dv && null !== ffnc_num( $it, 'sodium' ) ) : ?> <span class="ffnc-dv">(<?php echo esc_html( round( ffnc_num( $it, 'sodium' ) / 2300 * 100 ) . '%' ); ?>)</span><?php endif; ?><?php if ( $flag_sodium && ffnc_num( $it, 'sodium' ) > $flag_sodium ) : ?> <span class="ffnc-flag-high"><?php esc_html_e( 'high sodium', 'ffnc' ); ?></span><?php endif; ?></td>
 				<?php if ( 'density' === $extra_col ) : ?><td><?php echo esc_html( ffnc_fmt_num( round( ffnc_num( $it, 'protein' ) / max( 1, ffnc_num( $it, 'calories' ) ) * 100, 1 ) ) . 'g' ); ?></td><?php endif; ?>
 				<?php if ( 'serving' === $extra_col ) : $ffnc_size = ffnc_split_item_size( $it['name'] )[1]; ?><td><?php echo esc_html( '' !== $ffnc_size ? $ffnc_size : __( 'one item', 'ffnc' ) ); ?></td><?php endif; ?>
+				<?php if ( 'fiber-sugar' === $extra_col ) : ?><td><?php echo esc_html( ffnc_fmt_g( ffnc_num( $it, 'fiber' ) ) ); ?></td><td><?php echo esc_html( ffnc_fmt_g( ffnc_num( $it, 'sugar' ) ) ); ?></td><?php endif; ?>
 				<?php if ( 'net-carbs' === $extra_col ) : ?><td><?php echo esc_html( ffnc_fmt_g( ffnc_num( $it, 'fiber' ) ) ); ?></td><td><?php echo esc_html( ffnc_fmt_g( ffnc_num( $it, 'sugar' ) ) ); ?></td><td><?php echo esc_html( ffnc_fmt_g( ffnc_net_carbs( $it ) ) ); ?></td><?php endif; ?>
 			</tr>
 		<?php endforeach; ?>
@@ -415,11 +419,12 @@ function ffnc_shortcode_goal_list( $atts ) {
 	}
 	$density = in_array( $atts['goal'], array( 'high-protein', 'small-portion' ), true ) ? 'density' : '';
 	if ( in_array( $atts['goal'], array( 'diabetic', 'carb-extras', 'low-carb' ), true ) && ffnc_items_have_extras( wp_list_pluck( $rows, 'item' ) ) ) {
-		$density = 'net-carbs';
+		// The diabetes page lists (diabetic, carb-extras) show total carbohydrate with fiber and sugar but no net carbs.
+		$density = 'low-carb' === $atts['goal'] ? 'net-carbs' : 'fiber-sugar';
 	}
-	$out     = '<p class="ffnc-goal-note">' . esc_html( $defs[ $atts['goal'] ]['note'] ) . ' ' . esc_html__( 'Values are each restaurant’s published figures for the standard item; tap an item for its full nutrition and lighter swaps.', 'ffnc' ) . ( 'net-carbs' === $density ? ' ' . esc_html__( 'Net carbs are total carbohydrate minus fiber. Fiber and sugar are shown only where the restaurant publishes them; a dash means not published.', 'ffnc' ) : '' ) . '</p>';
+	$out     = '<p class="ffnc-goal-note">' . esc_html( $defs[ $atts['goal'] ]['note'] ) . ' ' . esc_html__( 'Values are each restaurant’s published figures for the standard item; tap an item for its full nutrition and lighter swaps.', 'ffnc' ) . ( 'net-carbs' === $density ? ' ' . esc_html__( 'Net carbs are total carbohydrate minus fiber. A dash means we do not have that value yet.', 'ffnc' ) : '' ) . ( 'fiber-sugar' === $density ? ' ' . esc_html__( 'A dash means we do not have that value yet.', 'ffnc' ) : '' ) . '</p>';
 	$flag    = isset( $defs[ $atts['goal'] ]['flag_sodium'] ) ? $defs[ $atts['goal'] ]['flag_sodium'] : 0;
-	return $out . ffnc_render_item_rows_table( $rows, __( 'Ranked menu items', 'ffnc' ), $density, $flag );
+	return $out . ffnc_render_item_rows_table( $rows, __( 'Ranked menu items', 'ffnc' ), $density, $flag, ! empty( $defs[ $atts['goal'] ]['sodium_dv'] ) );
 }
 add_shortcode( 'ff_goal_list', 'ffnc_shortcode_goal_list' );
 
@@ -775,17 +780,17 @@ function ffnc_tool_pages() {
 			'tool'    => '',
 		),
 		'low-sodium-fast-food'                  => array(
-			'title'   => __( 'Lower-Sodium Fast Food: Mains Under 600mg Sodium', 'ffnc' ),
-			'seo'     => __( 'Lower-Sodium Fast Food: Main Items Under 600mg Sodium', 'ffnc' ),
+			'title'   => __( 'Lower-Sodium Fast Food: Mains With 600mg Sodium or Less', 'ffnc' ),
+			'seo'     => __( 'Lower-Sodium Fast Food: Main Items With 600mg Sodium or Less', 'ffnc' ),
 			'desc'    => __( 'Fast food main items with 600mg of sodium or less, from official nutrition data for 18 chains.', 'ffnc' ),
 			'content' => "<p>Fast food is often salty. These main items have 600mg of sodium or less, sorted by protein. Remember that fries, sauces and some drinks add sodium too.</p>\n<p>Why 600mg? It is about a quarter of the 2,300mg a day the Dietary Guidelines for Americans set as the upper limit for adults. It is our own cut-off for a lower-sodium main, not the FDA's \"low sodium\" label, which means 140mg or less per serving.</p>\n\n[ff_goal_list goal=\"low-sodium\" limit=\"40\"]",
 			'tool'    => '',
 		),
 		'diabetic-friendly-fast-food'           => array(
-			'title'   => __( 'Lower-Carb Fast Food for Diabetes: Mains Under 30g Carbs', 'ffnc' ),
-			'seo'     => __( 'Lower-Carb Fast Food for Diabetes: Mains Under 30g Carbs', 'ffnc' ),
+			'title'   => __( 'Lower-Carb Fast Food for Diabetes: Mains With 30g Carbs or Less', 'ffnc' ),
+			'seo'     => __( 'Lower-Carb Fast Food for Diabetes: Mains With 30g Carbs or Less', 'ffnc' ),
 			'desc'    => __( 'Fast food main items with 30g of carbs or less, ranked by protein, plus the sides and drinks that add the most carbs. Official nutrition data for 18 chains.', 'ffnc' ),
-			'content' => "<p>If you have diabetes, the number that matters most on a fast food menu is usually carbohydrate. These are the main items with 30g of carbs or less exactly as served, with the most protein first, from each restaurant's official U.S. nutrition data.</p>\n<p>The 30g per item cut-off is this site's own, not a medical target. Many fast food mains are also very salty, so items over 1,000mg of sodium are marked and items over 1,500mg are listed last.</p>\n<p>This page is general nutrition information, not medical advice. Your doctor, diabetes educator or dietitian can tell you how many carbs fit your own plan. Where a restaurant publishes fiber and sugar, the table also shows them and the net carbs (total carbohydrate minus fiber); a dash means the restaurant does not publish that value.</p>\n\n[ff_goal_list goal=\"diabetic\" limit=\"40\"]\n\n<h2>Where the carbs hide: sides, drinks and desserts</h2>\n<p>A regular soda or sweet tea and a side of fries often carry more carbs than the main. Water, unsweetened tea, diet soda or black coffee add none.</p>\n[ff_goal_list goal=\"carb-extras\" limit=\"20\"]\n\n<p>Want to add up a whole order? Every item links to its full nutrition, and each restaurant's calculator shows the carb total as you build an order. For the lowest-carb picks, see <a href=\"/low-carb-fast-food/\">Low-Carb Fast Food</a>.</p>",
+			'content' => "<p>If you have diabetes, the number that matters most on a fast food menu is usually carbohydrate. These are the main items with 30g of carbs or less exactly as served, with the most protein first, from each restaurant's official U.S. nutrition data.</p>\n<p>The 30g per item cut-off is this site's own, not a medical target. Many fast food mains are also very salty, so items over 1,000mg of sodium are marked and items over 1,500mg are listed last.</p>\n<p>This page is general nutrition information, not medical advice. Your doctor, diabetes educator or dietitian can tell you how many carbs fit your own plan. If you use insulin, follow the carb-counting plan from your care team.</p>\n<p>The table shows total carbohydrate, the number to check first on a nutrition label. The 30g cut-off is only a browsing filter: your whole order counts, including sauces, sides and drinks. Fiber and sugar are shown where we have them; a dash means we do not have that value yet.</p>\n\n[ff_goal_list goal=\"diabetic\" limit=\"40\"]\n\n<h2>Where the carbs hide: sides, drinks and desserts</h2>\n<p>A regular soda or sweet tea and a side of fries often carry more carbs than the main. Water, unsweetened tea, diet soda or black coffee add none.</p>\n[ff_goal_list goal=\"carb-extras\" limit=\"20\"]\n\n<p>Want to add up a whole order? Every item links to its full nutrition, and each restaurant's calculator shows the carb total as you build an order. For the lowest-carb picks, see <a href=\"/low-carb-fast-food/\">Low-Carb Fast Food</a>.</p>",
 			'tool'    => '',
 		),
 		'vegetarian-fast-food'                  => array(

@@ -84,7 +84,7 @@ $ffnc_contact_url = ffnc_page_url( 'contact' );
 		</p>
 
 		<h2 id="independence"><?php esc_html_e( 'Independence and limits of this site', 'ffnc' ); ?></h2>
-		<p><?php esc_html_e( 'This is an independent website. It is not affiliated with, endorsed by, or sponsored by any restaurant brand; brand names are used only to identify which menu a calculator covers. The site does not provide medical, dietary or allergy advice, and no content here has been reviewed by a dietitian or medical professional. The site is run by its founder and editor, who checks every dataset against the official source. For allergies or medical diets, always use the restaurant’s official allergen information and consult a qualified professional.', 'ffnc' ); ?></p>
+		<p><?php esc_html_e( 'This is an independent website. It is not affiliated with, endorsed by, or sponsored by any restaurant brand; brand names are used only to identify which menu a calculator covers. The site does not provide medical, dietary or allergy advice. The site is run by its founder and editor, who checks every dataset against the official source. For allergies or medical diets, always use the restaurant’s official allergen information and consult a qualified professional.', 'ffnc' ); ?></p>
 	</div>
 </article>
 <?php endwhile; ?>
