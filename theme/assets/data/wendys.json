@@ -8,7 +8,7 @@
     "source_name": "Wendy's Online Menu Nutrition (U.S.)",
     "source_url": "https://order.wendys.com/us/en/national/menu",
     "source_type": "Official restaurant nutrition information",
-    "values_origin": "Every item was checked on 2026-09-25 against the Nutrition panel of each product on Wendy's official U.S. online menu (order.wendys.com, national menu). Where Wendy's shows only one size without starting an order (fries, Frosty), that size is listed.",
+    "values_origin": "Every item was checked on 2026-09-25 against the Nutrition panel of each product on Wendy's official U.S. online menu (order.wendys.com, national menu). Where Wendy's shows only one size without starting an order (fries, Frosty), that size is listed. On 2026-12-06 every item was re-checked against the same official Nutrition panels: saturated fat, sugar and fiber were added for all items, and the Jr. Cheeseburger was updated to Wendy's current values (24g carbs, 620mg sodium); all other values still match.",
     "status": "verified",
     "last_reviewed": "2026-09-25",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
@@ -38,6 +38,9 @@
           "carbs": 37,
           "fat": 34,
           "sodium": 1170,
+          "sat_fat": 14,
+          "sugar": 9,
+          "fiber": 2,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/hamburgers/daves-single"
         },
@@ -49,6 +52,9 @@
           "carbs": 36,
           "fat": 58,
           "sodium": 1580,
+          "sat_fat": 24,
+          "sugar": 8,
+          "fiber": 1,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/hamburgers/baconator"
         },
@@ -57,9 +63,12 @@
           "name": "Jr. Cheeseburger",
           "calories": 270,
           "protein": 14,
-          "carbs": 25,
+          "carbs": 24,
           "fat": 13,
-          "sodium": 660,
+          "sodium": 620,
+          "sat_fat": 6,
+          "sugar": 5,
+          "fiber": 1,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/hamburgers/jr-cheeseburger"
         }
@@ -77,6 +86,9 @@
           "carbs": 55,
           "fat": 26,
           "sodium": 1500,
+          "sat_fat": 4.5,
+          "sugar": 7,
+          "fiber": 3,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/chicken-nuggets-more/spicy-chicken-sandwich"
         },
@@ -88,6 +100,9 @@
           "carbs": 55,
           "fat": 25,
           "sodium": 1630,
+          "sat_fat": 4,
+          "sugar": 7,
+          "fiber": 3,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/chicken-nuggets-more/classic-chicken-sandwich"
         },
@@ -99,6 +114,9 @@
           "carbs": 22,
           "fat": 27,
           "sodium": 900,
+          "sat_fat": 6,
+          "sugar": 0,
+          "fiber": 1,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/chicken-nuggets-more/10-pc-chicken-nuggets"
         }
@@ -116,6 +134,9 @@
           "carbs": 35,
           "fat": 12,
           "sodium": 420,
+          "sat_fat": 2,
+          "sugar": 0,
+          "fiber": 3,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/fries-sides/french-fries"
         },
@@ -127,6 +148,9 @@
           "carbs": 61,
           "fat": 0,
           "sodium": 40,
+          "sat_fat": 0,
+          "sugar": 3,
+          "fiber": 7,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/fries-sides/plain-baked-potato"
         },
@@ -138,6 +162,9 @@
           "carbs": 63,
           "fat": 2.5,
           "sodium": 55,
+          "sat_fat": 1.5,
+          "sugar": 4,
+          "fiber": 7,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/fries-sides/sour-cream-and-chive-baked-potato"
         },
@@ -149,6 +176,9 @@
           "carbs": 24,
           "fat": 12,
           "sodium": 1050,
+          "sat_fat": 4.5,
+          "sugar": 6,
+          "fiber": 3,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/fries-sides/chili"
         }
@@ -166,6 +196,9 @@
           "carbs": 49,
           "fat": 9,
           "sodium": 180,
+          "sat_fat": 6,
+          "sugar": 41,
+          "fiber": 1,
           "addons": [],
           "source_url": "https://order.wendys.com/us/en/national/menu/frosty/classic-chocolate-frosty"
         }
