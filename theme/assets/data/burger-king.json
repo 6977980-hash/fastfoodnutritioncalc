@@ -1,7 +1,7 @@
 {
   "brand": "Burger King",
   "slug": "burger-king",
-  "note": "Values are Burger King's official U.S. nutrition figures from bk.com's Nutrition Explorer, checked on September 26, 2026. Recipes and availability vary by location — confirm current figures with Burger King, especially for allergies or medical diets.",
+  "note": "Values are Burger King's official U.S. nutrition figures from bk.com's Nutrition Explorer, checked on September 26, 2026 and again on December 6, 2026. Recipes and availability vary by location — confirm current figures with Burger King, especially for allergies or medical diets.",
   "meta": {
     "market": "US",
     "market_label": "United States",
@@ -10,7 +10,7 @@
     "source_type": "Official restaurant nutrition information",
     "values_origin": "Every item was checked on 2026-09-26 against the per-item nutrition panel in Burger King's official U.S. Nutrition Explorer (bk.com/nutrition-explorer). On 2026-12-06 every item was re-checked there and still matches, and saturated fat, sugar and fiber were added for all items from the same panels.",
     "status": "verified",
-    "last_reviewed": "2026-09-26",
+    "last_reviewed": "2026-12-06",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
     "addon_macros": "Burger King's Nutrition Explorer does not publish standalone nutrition for extra toppings or dipping sauces, so this calculator lists no add-ons. Whopper with Cheese and Whopper with Bacon are listed as separate items with Burger King's published values.",
     "spot_checks": [],
@@ -22,6 +22,10 @@
       {
         "date": "2026-09-26",
         "change": "Full review against the official U.S. source listed above. All values replaced with official figures; items no longer on the official U.S. menu or not published by the restaurant were removed or replaced with the official equivalent; add-ons without official values were removed."
+      },
+      {
+        "date": "2026-12-06",
+        "change": "Re-checked every item against Burger King's official U.S. Nutrition Explorer; all values still match. Added saturated fat, sugar and fiber for every item."
       }
     ]
   },

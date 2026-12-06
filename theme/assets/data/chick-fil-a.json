@@ -35,6 +35,10 @@
       {
         "date": "2026-10-25",
         "change": "Added saturated fat, sugar and fiber for standard-size items and sauce sodium from Chick-fil-A's official Nutrition & Allergens table; all existing calories/protein/carbs/fat/sodium unchanged. Added Grilled Chicken Club, Chicken & Waffles sandwiches, breakfast biscuits and muffins, Egg White Grill, Hash Brown Scramble Bowl, Hash Browns, soups, Kale Crunch Side, Side Salad, Fruit Cup, chips, treats (milkshakes, Icedream, cookie, brownie, frosted drinks) and standard-size drinks."
+      },
+      {
+        "date": "2026-12-06",
+        "change": "Added saturated fat, sugar and fiber for the 12 ct Nuggets, 12 ct Grilled Nuggets and Small and Large Waffle Potato Fries from the size options in Chick-fil-A's official Nutrition & Allergens table; their other values were re-checked and still match."
       }
     ],
     "review_detail": "Checked September 25, 2026; items added and checked October 11 and October 25, 2026."
@@ -345,7 +349,8 @@
               "sugar": 0,
               "fiber": 0
             }
-          ]
+          ],
+          "last_checked": "2026-12-06"
         },
         {
           "id": "chick-n-strips-3",
@@ -431,7 +436,8 @@
           "sugar": 1,
           "fiber": 0,
           "addons": [],
-          "source_url": "https://www.chick-fil-a.com/nutrition-allergens"
+          "source_url": "https://www.chick-fil-a.com/nutrition-allergens",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "chick-n-minis-4",
@@ -465,7 +471,8 @@
           "sugar": 1,
           "fiber": 4,
           "addons": [],
-          "source_url": "https://www.chick-fil-a.com/nutrition-allergens"
+          "source_url": "https://www.chick-fil-a.com/nutrition-allergens",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "waffle-fries-medium",
@@ -492,7 +499,8 @@
           "sugar": 1,
           "fiber": 7,
           "addons": [],
-          "source_url": "https://www.chick-fil-a.com/nutrition-allergens"
+          "source_url": "https://www.chick-fil-a.com/nutrition-allergens",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "mac-cheese-medium",

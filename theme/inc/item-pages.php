@@ -890,7 +890,10 @@ function ffnc_shortcode_item_page( $atts ) {
 		</p>
 
 		<?php
-		$others = ffnc_item_at_other_chains( $slug, $main );
+		// Only items that really are close: same size class and within 20% (at least 60) calories.
+		$others = array_values( array_filter( ffnc_item_at_other_chains( $slug, $main ), function ( $o ) use ( $cal ) {
+			return $o['d'] < 100000 && abs( (float) ffnc_num( $o['item'], 'calories' ) - (float) $cal ) <= max( 60, 0.2 * (float) $cal );
+		} ) );
 		$vs     = array();
 		foreach ( $cat['comparisons'] as $c ) {
 			foreach ( array( 'a', 'b' ) as $side ) {
@@ -1218,15 +1221,34 @@ function ffnc_shortcode_compare_page( $atts ) {
 		<h2><?php esc_html_e( 'Which one should you pick?', 'ffnc' ); ?></h2>
 		<ul class="ffnc-list">
 			<?php
-			$more_p = $va( 'protein' ) >= $vb( 'protein' ) ? $a : $b;
-			$less_s = ( null !== $va( 'sodium' ) && null !== $vb( 'sodium' ) ) ? ( $va( 'sodium' ) <= $vb( 'sodium' ) ? $a : $b ) : null;
-			$best_d = $dens( $a ) >= $dens( $b ) ? $a : $b;
+			$pa     = (float) $va( 'protein' );
+			$pb     = (float) $vb( 'protein' );
+			$more_p = $pa == $pb ? null : ( $pa > $pb ? $a : $b ); // phpcs:ignore
+			$sa     = $va( 'sodium' );
+			$sb     = $vb( 'sodium' );
+			$less_s = ( null !== $sa && null !== $sb && $sa != $sb ) ? ( $sa < $sb ? $a : $b ) : null; // phpcs:ignore
+			$same_s = null !== $sa && null !== $sb && $sa == $sb; // phpcs:ignore
+			$best_d = $dens( $a ) == $dens( $b ) ? null : ( $dens( $a ) > $dens( $b ) ? $a : $b ); // phpcs:ignore
 			?>
-			<li><?php echo esc_html( sprintf( /* translators: 1 item 2 cal */ __( 'Fewer calories: the %1$s (%2$s).', 'ffnc' ), $lighter['label'], ffnc_fmt_num( ffnc_num( $lighter['item'], 'calories' ) ) ) ); ?></li>
-			<li><?php echo esc_html( sprintf( /* translators: 1 item 2 g */ __( 'More protein: the %1$s (%2$sg).', 'ffnc' ), $more_p['label'], ffnc_fmt_num( ffnc_num( $more_p['item'], 'protein' ) ) ) ); ?></li>
-			<li><?php echo esc_html( sprintf( /* translators: 1 item 2 g */ __( 'More protein for its calories: the %1$s (%2$sg per 100 calories).', 'ffnc' ), $best_d['label'], ffnc_fmt_num( $dens( $best_d ) ) ) ); ?></li>
+			<?php if ( $diff < 1 ) : ?>
+				<li><?php echo esc_html( sprintf( /* translators: %s cal */ __( 'Calories: a tie, %s each.', 'ffnc' ), ffnc_fmt_num( $va( 'calories' ) ) ) ); ?></li>
+			<?php else : ?>
+				<li><?php echo esc_html( sprintf( /* translators: 1 item 2 cal */ __( 'Fewer calories: the %1$s (%2$s).', 'ffnc' ), $lighter['label'], ffnc_fmt_num( ffnc_num( $lighter['item'], 'calories' ) ) ) ); ?></li>
+			<?php endif; ?>
+			<?php if ( $more_p ) : ?>
+				<li><?php echo esc_html( sprintf( /* translators: 1 item 2 g */ __( 'More protein: the %1$s (%2$sg).', 'ffnc' ), $more_p['label'], ffnc_fmt_num( ffnc_num( $more_p['item'], 'protein' ) ) ) ); ?></li>
+			<?php else : ?>
+				<li><?php echo esc_html( sprintf( /* translators: %s g */ __( 'Protein: a tie, %sg each.', 'ffnc' ), ffnc_fmt_num( $pa ) ) ); ?></li>
+			<?php endif; ?>
+			<?php if ( $best_d ) : ?>
+				<li><?php echo esc_html( sprintf( /* translators: 1 item 2 g */ __( 'More protein for its calories: the %1$s (%2$sg per 100 calories).', 'ffnc' ), $best_d['label'], ffnc_fmt_num( $dens( $best_d ) ) ) ); ?></li>
+			<?php else : ?>
+				<li><?php echo esc_html( sprintf( /* translators: %s g */ __( 'Protein for its calories: a tie, %sg per 100 calories each.', 'ffnc' ), ffnc_fmt_num( $dens( $a ) ) ) ); ?></li>
+			<?php endif; ?>
 			<?php if ( $less_s ) : ?>
 				<li><?php echo esc_html( sprintf( /* translators: 1 item 2 mg */ __( 'Less sodium: the %1$s (%2$smg).', 'ffnc' ), $less_s['label'], ffnc_fmt_num( ffnc_num( $less_s['item'], 'sodium' ) ) ) ); ?></li>
+			<?php elseif ( $same_s ) : ?>
+				<li><?php echo esc_html( sprintf( /* translators: %s mg */ __( 'Sodium: a tie, %smg each.', 'ffnc' ), ffnc_fmt_num( $sa ) ) ); ?></li>
 			<?php endif; ?>
 		</ul>
 
@@ -1235,7 +1257,13 @@ function ffnc_shortcode_compare_page( $atts ) {
 			sprintf( /* translators: 1 a 2 b */ __( 'Which has more calories, the %1$s or the %2$s?', 'ffnc' ), $a['label'], $b['label'] ) => ( $diff < 1
 				? sprintf( /* translators: 1 cal */ __( 'They are the same: %s calories each.', 'ffnc' ), ffnc_fmt_num( $va( 'calories' ) ) )
 				: sprintf( /* translators: 1 heavier 2 cal 3 lighter 4 cal */ __( 'The %1$s, with %2$s calories against %4$s for the %3$s.', 'ffnc' ), $heavier['label'], ffnc_fmt_num( ffnc_num( $heavier['item'], 'calories' ) ), $lighter['label'], ffnc_fmt_num( ffnc_num( $lighter['item'], 'calories' ) ) ) ),
-			sprintf( /* translators: 1 a 2 b */ __( 'Which has more protein, the %1$s or the %2$s?', 'ffnc' ), $a['label'], $b['label'] ) => sprintf( /* translators: 1 a 2 g 3 b 4 g */ __( 'The %1$s has %2$sg of protein and the %3$s has %4$sg.', 'ffnc' ), $a['label'], ffnc_fmt_num( $va( 'protein' ) ), $b['label'], ffnc_fmt_num( $vb( 'protein' ) ) ),
+			sprintf( /* translators: 1 a 2 b */ __( 'Which has more protein, the %1$s or the %2$s?', 'ffnc' ), $a['label'], $b['label'] ) => ( (float) $va( 'protein' ) == (float) $vb( 'protein' ) // phpcs:ignore
+				? sprintf( /* translators: %s g */ __( 'Neither: they are tied at %sg of protein each.', 'ffnc' ), ffnc_fmt_num( $va( 'protein' ) ) )
+				: sprintf( /* translators: 1 more 2 g 3 other 4 g */ __( 'The %1$s, with %2$sg of protein against %4$sg for the %3$s.', 'ffnc' ),
+					( (float) $va( 'protein' ) > (float) $vb( 'protein' ) ? $a : $b )['label'],
+					ffnc_fmt_num( max( (float) $va( 'protein' ), (float) $vb( 'protein' ) ) ),
+					( (float) $va( 'protein' ) > (float) $vb( 'protein' ) ? $b : $a )['label'],
+					ffnc_fmt_num( min( (float) $va( 'protein' ), (float) $vb( 'protein' ) ) ) ) ),
 		);
 		echo ffnc_render_faq( $qas ); // phpcs:ignore
 		?>
@@ -1398,7 +1426,10 @@ function ffnc_generated_seo( $post_id ) {
 			);
 		} else {
 			$out = array(
-				'title' => sprintf( /* translators: 1 item 2 cal 3 protein */ __( '%1$s Calories & Macros: %2$s Cal, %3$sg Protein', 'ffnc' ), $g['title'], ffnc_fmt_num( ffnc_num( $main, 'calories' ) ), ffnc_fmt_num( ffnc_num( $main, 'protein' ) ) ),
+				// Per-slice pizza: say so, or "285 Cal" reads as the whole pizza.
+				'title' => preg_match( '/\bper slice\b/i', (string) $main['category_name'] ) && ! preg_match( '/\bslice\b/i', $g['title'] )
+					? sprintf( /* translators: 1 item 2 cal 3 "Large " or "" 4 protein */ __( '%1$s Calories: %2$s Cal per %3$sSlice, %4$sg Protein', 'ffnc' ), $g['title'], ffnc_fmt_num( ffnc_num( $main, 'calories' ) ), preg_match( '/\blarge\b/i', (string) $main['category_name'] ) && ! preg_match( '/\blarge\b/i', $g['title'] ) ? __( 'Large ', 'ffnc' ) : '', ffnc_fmt_num( ffnc_num( $main, 'protein' ) ) )
+					: sprintf( /* translators: 1 item 2 cal 3 protein */ __( '%1$s Calories & Macros: %2$s Cal, %3$sg Protein', 'ffnc' ), $g['title'], ffnc_fmt_num( ffnc_num( $main, 'calories' ) ), ffnc_fmt_num( ffnc_num( $main, 'protein' ) ) ),
 				'desc'  => sprintf(
 					/* translators: 1 item 2 cal 3 p 4 c 5 f 6 s */
 					__( '%1$s: %2$s calories, %3$sg protein, %4$sg carbs, %5$sg fat and %6$smg sodium (official U.S. values). Lighter swaps, meal totals and how it compares.', 'ffnc' ),

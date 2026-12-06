@@ -364,7 +364,7 @@
   "turkey-sausage-wake-up-wrap": "breakfast",
   "grilled-cheese": "breakfast",
   "bacon-avocado-toast": "breakfast",
-  "snackin-bacon": "breakfast",
+  "snackin-bacon": "side",
   "iced-coffee-black-medium": "coffee",
   "iced-coffee-cream-medium": "coffee",
   "iced-coffee-cream-sugar-medium": "coffee",
@@ -412,7 +412,7 @@
   "low-fat-milk": "drink",
   "apple-juice": "drink",
   "orange-juice": "drink",
-  "peanuts": "other"
+  "peanuts": "side"
  },
  "kfc": {
   "or-breast": "chicken-piece",
@@ -743,11 +743,11 @@
   "baked-potato-soup-bowl": "soup",
   "baked-potato-soup-bread-bowl": "soup",
   "mac-cheese-cup": "side",
-  "mac-cheese-bowl": "side",
-  "mac-cheese-bread-bowl": "side",
+  "mac-cheese-bowl": "soup",
+  "mac-cheese-bread-bowl": "soup",
   "bacon-mac-cheese-cup": "side",
-  "bacon-mac-cheese-bowl": "side",
-  "bacon-mac-cheese-bread-bowl": "side",
+  "bacon-mac-cheese-bowl": "soup",
+  "bacon-mac-cheese-bread-bowl": "soup",
   "ultimate-mac-stuffer": "side",
   "green-goddess-cobb-with-chicken-salad-stuffer": "salad",
   "asian-sesame-chicken-salad-half": "salad",

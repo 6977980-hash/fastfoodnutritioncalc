@@ -32,6 +32,14 @@ function ffnc_main_types() {
 	return array( 'burger', 'chicken-sandwich', 'nuggets', 'pizza', 'sub', 'mexican', 'chicken-piece', 'wings', 'breakfast', 'salad', 'soup', 'entree', 'other' );
 }
 
+/**
+ * Names that are not a meal on their own: one wing, drumstick, leg or nugget,
+ * kids' items, family sizes and breakfast hash browns.
+ */
+function ffnc_is_not_meal_name( $name ) {
+	return (bool) preg_match( '/family|bucket|hash brown(?!s? scramble)|\bwing\b|drumstick|^chicken leg\b|\(1 (piece|pc|wing)\)|\bkids?\b/i', $name );
+}
+
 function ffnc_item_types() {
 	static $types = null;
 	if ( null === $types ) {
@@ -298,9 +306,9 @@ function ffnc_goal_definitions() {
 			'note'   => __( 'Main items with at least 25g of protein, ranked by protein per 100 calories.', 'ffnc' ),
 		),
 		'under-500'     => array(
-			'filter' => function ( $i ) { return $i['calories'] <= 500; },
+			'filter' => function ( $i ) { return $i['calories'] < 500; },
 			'sort'   => function ( $a, $b ) { return $b['protein'] <=> $a['protein']; },
-			'note'   => __( 'Main items at 500 calories or less, most protein first.', 'ffnc' ),
+			'note'   => __( 'Main items under 500 calories, most protein first.', 'ffnc' ),
 		),
 		'low-carb'      => array(
 			'filter' => function ( $i ) { return null !== $i['carbs'] && $i['carbs'] <= 15; },
@@ -353,7 +361,7 @@ function ffnc_goal_rows( $goal, $limit = 40 ) {
 			'sodium'   => ffnc_num( $x['item'], 'sodium' ),
 		);
 		// Single pieces (one wing, one nugget) are not a meal on their own.
-		if ( null === $i['calories'] || null === $i['protein'] || ( ! $extras && $i['calories'] < 120 ) ) {
+		if ( null === $i['calories'] || null === $i['protein'] || ( ! $extras && ( $i['calories'] < 120 || ffnc_is_not_meal_name( $x['item']['name'] ) ) ) ) {
 			continue;
 		}
 		if ( call_user_func( $defs[ $goal ]['filter'], $i ) ) {
@@ -440,7 +448,7 @@ function ffnc_render_cheat_sheet( $slug ) {
 		return $x['brand'] === $slug && ! preg_match( '/family|bucket/i', $x['item']['name'] ) && null !== ffnc_num( $x['item'], 'calories' );
 	} );
 	$mains = array_filter( $items, function ( $x ) {
-		return in_array( $x['type'], ffnc_main_types(), true ) && ffnc_num( $x['item'], 'calories' ) <= 400;
+		return in_array( $x['type'], ffnc_main_types(), true ) && ffnc_num( $x['item'], 'calories' ) <= 400 && ! ffnc_is_not_meal_name( $x['item']['name'] );
 	} );
 	usort( $mains, function ( $a, $b ) {
 		return ( (float) ffnc_num( $b['item'], 'protein' ) ) <=> ( (float) ffnc_num( $a['item'], 'protein' ) );
@@ -464,7 +472,7 @@ function ffnc_render_cheat_sheet( $slug ) {
 			<button type="button" class="ffnc-btn ffnc-share ffnc-print" onclick="var s=this.closest('.ffnc-cheat'),h=document.documentElement;h.classList.add('ffnc-printing');s.classList.add('ffnc-print-me');window.print();setTimeout(function(){h.classList.remove('ffnc-printing');s.classList.remove('ffnc-print-me');},1000);"><?php esc_html_e( 'Print / save as PDF', 'ffnc' ); ?></button>
 		</header>
 		<?php if ( $mains ) : ?>
-			<h3><?php esc_html_e( 'Under 400 calories, most protein first', 'ffnc' ); ?></h3>
+			<h3><?php esc_html_e( '400 calories or less, most protein first', 'ffnc' ); ?></h3>
 			<ol class="ffnc-cheat-list">
 				<?php foreach ( $mains as $x ) : $it = $x['item']; ?>
 					<li><a href="<?php echo esc_url( ffnc_order_link( $x['brand_url'], $it['id'] ) ); ?>"><?php echo esc_html( $it['name'] ); ?></a> <span><?php echo esc_html( sprintf( '%s cal · %sg protein', ffnc_fmt_num( ffnc_num( $it, 'calories' ) ), ffnc_fmt_num( ffnc_num( $it, 'protein' ) ) ) ); ?></span></li>
@@ -575,7 +583,7 @@ add_shortcode( 'ff_nutrition_report', function () {
 	// sides (hash browns) and single pieces (one wing, one nugget) are left
 	// out, the same rule the goal lists use.
 	$meal = function ( $x ) use ( $mains ) {
-		return $mains( $x ) && ffnc_num( $x['item'], 'calories' ) >= 120 && ! preg_match( '/hash brown|whole wing|\(1 (piece|wing)\)/i', $x['item']['name'] );
+		return $mains( $x ) && ffnc_num( $x['item'], 'calories' ) >= 120 && ! ffnc_is_not_meal_name( $x['item']['name'] );
 	};
 	$per = array();
 	foreach ( array_filter( $all, $meal ) as $x ) {
@@ -620,7 +628,7 @@ add_shortcode( 'ff_nutrition_report', function () {
 			</tbody>
 		</table>
 		</div>
-		<p class="ffnc-goal-note"><?php esc_html_e( '"Main items" leaves out sides, drinks, desserts, sauces, family-size items, breakfast sides such as hash browns and single pieces such as one wing or one nugget. Averages cover only the items in our calculators, not each chain’s full menu, and some chains have far more items than others, so compare averages with care. Chipotle is not in this table because it publishes nutrition by ingredient, not by finished item.', 'ffnc' ); ?></p>
+		<p class="ffnc-goal-note"><?php esc_html_e( '"Main items" leaves out sides, drinks, desserts, sauces, family-size items, kids’ items, breakfast sides such as hash browns and single small pieces such as one wing, drumstick or nugget. Averages cover only the items in our calculators, not each chain’s full menu, and some chains have far more items than others, so compare averages with care. Chipotle is not in this table because it publishes nutrition by ingredient, not by finished item.', 'ffnc' ); ?></p>
 
 		<h2><?php esc_html_e( 'Download the data', 'ffnc' ); ?></h2>
 		<p><?php esc_html_e( 'Every item in our calculators, with calories, protein, carbs, fat, sodium, the official source and the date we checked it. Free to use in articles and research with a link back to this page.', 'ffnc' ); ?></p>

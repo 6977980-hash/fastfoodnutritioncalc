@@ -1,7 +1,7 @@
 {
   "brand": "Wendy's",
   "slug": "wendys",
-  "note": "Values are Wendy's official U.S. nutrition figures from its online menu, checked on September 25, 2026. Confirm current figures with Wendy's, especially for allergies or medical diets.",
+  "note": "Values are Wendy's official U.S. nutrition figures from its online menu, checked on September 25, 2026 and again on December 6, 2026. Confirm current figures with Wendy's, especially for allergies or medical diets.",
   "meta": {
     "market": "US",
     "market_label": "United States",
@@ -10,7 +10,7 @@
     "source_type": "Official restaurant nutrition information",
     "values_origin": "Every item was checked on 2026-09-25 against the Nutrition panel of each product on Wendy's official U.S. online menu (order.wendys.com, national menu). Where Wendy's shows only one size without starting an order (fries, Frosty), that size is listed. On 2026-12-06 every item was re-checked against the same official Nutrition panels: saturated fat, sugar and fiber were added for all items, and the Jr. Cheeseburger was updated to Wendy's current values (24g carbs, 620mg sodium); all other values still match.",
     "status": "verified",
-    "last_reviewed": "2026-09-25",
+    "last_reviewed": "2026-12-06",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
     "addon_macros": "Wendy's does not publish standalone nutrition for extra toppings, so this calculator lists no add-ons.",
     "spot_checks": [],
@@ -22,6 +22,10 @@
       {
         "date": "2026-09-25",
         "change": "Full review against the official U.S. source listed above. All values replaced with official figures; items no longer on the official U.S. menu or not published by the restaurant were removed or replaced with the official equivalent; add-ons without official values were removed. Removed/replaced ids: chili-small, frosty-medium, frosty-small, grilled-chicken-sandwich, natural-fries-medium. New ids: baked-potato-sour-cream-chive, chili, classic-chicken-sandwich, frosty-jr, natural-fries-jr."
+      },
+      {
+        "date": "2026-12-06",
+        "change": "Re-checked every item against the Nutrition panels on Wendy's official U.S. online menu. Added saturated fat, sugar and fiber for every item. Jr. Cheeseburger updated to Wendy's current values: carbs 25 -> 24g, sodium 660 -> 620mg. All other values still match."
       }
     ]
   },
