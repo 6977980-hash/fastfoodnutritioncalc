@@ -8,7 +8,7 @@
     "source_name": "Burger King Nutrition Explorer (U.S.)",
     "source_url": "https://www.bk.com/nutrition-explorer",
     "source_type": "Official restaurant nutrition information",
-    "values_origin": "Every item was checked on 2026-09-26 against the per-item nutrition panel in Burger King's official U.S. Nutrition Explorer (bk.com/nutrition-explorer).",
+    "values_origin": "Every item was checked on 2026-09-26 against the per-item nutrition panel in Burger King's official U.S. Nutrition Explorer (bk.com/nutrition-explorer). On 2026-12-06 every item was re-checked there and still matches, and saturated fat, sugar and fiber were added for all items from the same panels.",
     "status": "verified",
     "last_reviewed": "2026-09-26",
     "serving_basis": "One standard menu serving as named, standard recipe, no customizations unless listed as an add-on.",
@@ -38,6 +38,9 @@
           "carbs": 57,
           "fat": 42,
           "sodium": 1250,
+          "sat_fat": 12,
+          "sugar": 14,
+          "fiber": 4,
           "addons": []
         },
         {
@@ -48,6 +51,9 @@
           "carbs": 58,
           "fat": 49,
           "sodium": 1660,
+          "sat_fat": 16,
+          "sugar": 15,
+          "fiber": 4,
           "addons": []
         },
         {
@@ -58,6 +64,9 @@
           "carbs": 57,
           "fat": 47,
           "sodium": 1500,
+          "sat_fat": 14,
+          "sugar": 14,
+          "fiber": 4,
           "addons": []
         },
         {
@@ -68,6 +77,9 @@
           "carbs": 58,
           "fat": 84,
           "sodium": 2330,
+          "sat_fat": 34,
+          "sugar": 14,
+          "fiber": 4,
           "addons": []
         }
       ]
@@ -84,6 +96,9 @@
           "carbs": 8,
           "fat": 6,
           "sodium": 330,
+          "sat_fat": 1.5,
+          "sugar": 0,
+          "fiber": 0,
           "addons": []
         },
         {
@@ -94,6 +109,9 @@
           "carbs": 16,
           "fat": 12,
           "sodium": 680,
+          "sat_fat": 2.5,
+          "sugar": 0,
+          "fiber": 1,
           "addons": []
         },
         {
@@ -104,6 +122,9 @@
           "carbs": 25,
           "fat": 18,
           "sodium": 1030,
+          "sat_fat": 4,
+          "sugar": 0,
+          "fiber": 1,
           "addons": []
         },
         {
@@ -114,6 +135,9 @@
           "carbs": 63,
           "fat": 39,
           "sodium": 1380,
+          "sat_fat": 7,
+          "sugar": 7,
+          "fiber": 3,
           "addons": []
         },
         {
@@ -124,6 +148,9 @@
           "carbs": 54,
           "fat": 31,
           "sodium": 1330,
+          "sat_fat": 5,
+          "sugar": 9,
+          "fiber": 4,
           "addons": []
         }
       ]
@@ -140,6 +167,9 @@
           "carbs": 50,
           "fat": 17,
           "sodium": 330,
+          "sat_fat": 3,
+          "sugar": 1,
+          "fiber": 4,
           "addons": []
         },
         {
@@ -150,6 +180,9 @@
           "carbs": 39,
           "fat": 13,
           "sodium": 530,
+          "sat_fat": 2,
+          "sugar": 4,
+          "fiber": 4,
           "addons": []
         },
         {
@@ -160,6 +193,9 @@
           "carbs": 32,
           "fat": 18,
           "sodium": 230,
+          "sat_fat": 12,
+          "sugar": 22,
+          "fiber": 1,
           "addons": []
         }
       ]
