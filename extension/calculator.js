@@ -619,7 +619,9 @@
 		['mexican', /\b(taco|burrito|quesadilla|crunchwrap|gordita|nachos|chalupa)\b/],
 		['other', /\b(chili )?(cheese )?dogs?\b/],
 		['soup', /\b(soup|chili)\b/],
-		['side', /\b(cheese curds|cheese stick|apple slices|apple crisps|chow fun|potstickers?|kale crunch|fruit cup|apple ?sauce|applesauce|rice|chow mein|greens|mashed|coleslaw|mac|beans|pintos|corn|potato|potatoes|bread|breadsticks?|spring rolls?|egg roll|rangoon|cornbread|baguette|chips|pretzel sticks|^banana|cajun gravy)\b/]
+		// Panera's bowl and bread-bowl mac is a meal, the cup a side.
+		['soup', /\bmac and cheese (bowl|bread bowl)$/],
+		['side', /\b(peanuts|snackin|cheese curds|cheese stick|apple slices|apple crisps|chow fun|potstickers?|kale crunch|fruit cup|apple ?sauce|applesauce|rice|chow mein|greens|mashed|coleslaw|mac|beans|pintos|corn|potato|potatoes|bread|breadsticks?|spring rolls?|egg roll|rangoon|cornbread|baguette|chips|pretzel sticks|^banana|cajun gravy)\b/]
 	];
 	/* Chipotle is sold by ingredient, so its lines never stand in for a dish. */
 	// Starbucks categories already say what an item is; names alone mislead

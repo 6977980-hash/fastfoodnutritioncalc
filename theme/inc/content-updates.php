@@ -110,6 +110,18 @@ function ffnc_cu_units( $content ) {
  * @return string 'applied' | 'already' | 'not_found'
  */
 function ffnc_cu_apply_change( &$content, $change ) {
+	// Repair: collapse a sentence that an earlier, non-idempotent change
+	// inserted several times in a row ("X X X" -> "X").
+	if ( ! empty( $change['dedupe'] ) ) {
+		$inner = substr( ffnc_cu_loose_pattern( $change['find'] ), 1, -2 );
+		$new   = preg_replace( '/(' . $inner . ')(?:\s*' . $inner . ')+/u', '$1', $content, -1, $n );
+		if ( $n && null !== $new ) {
+			$content = $new;
+			return 'applied';
+		}
+		return 'already';
+	}
+
 	$find    = (string) $change['find'];
 	$replace = (string) $change['replace'];
 	$after   = isset( $change['insert_after'] ) ? (string) $change['insert_after'] : '';
@@ -131,6 +143,10 @@ function ffnc_cu_apply_change( &$content, $change ) {
 			return 'already';
 		}
 	} elseif ( $nrep !== $nfind && false !== strpos( ffnc_cu_norm( $content ), $nrep ) && false === strpos( ffnc_cu_norm( $content ), $nfind ) ) {
+		return 'already';
+	} elseif ( $nrep !== $nfind && false !== strpos( $nrep, $nfind ) && false !== strpos( ffnc_cu_norm( $content ), $nrep ) ) {
+		// The new text contains the old text (an addition): once the new text
+		// is there, applying again would add it a second time.
 		return 'already';
 	}
 
@@ -240,6 +256,19 @@ function ffnc_cu_run( $save = false ) {
 			}
 			$report[] = array( 'page' => $page_cfg['page'] . ' (title)', 'status' => $status, 'find' => $t['find'], 'replace' => $t['replace'] );
 		}
+		// Optional new excerpt: { "find": old excerpt, "replace": new excerpt }.
+		// SEO plugins use a post's excerpt as its meta description.
+		$excerpt = $page->post_excerpt;
+		if ( ! empty( $page_cfg['excerpt'] ) ) {
+			$e = $page_cfg['excerpt'];
+			if ( ffnc_cu_norm( $excerpt ) === ffnc_cu_norm( $e['find'] ) ) {
+				$excerpt = $e['replace'];
+				$status  = 'applied';
+			} else {
+				$status = ffnc_cu_norm( $excerpt ) === ffnc_cu_norm( $e['replace'] ) ? 'already' : 'not_found';
+			}
+			$report[] = array( 'page' => $page_cfg['page'] . ' (excerpt)', 'status' => $status, 'find' => $e['find'], 'replace' => $e['replace'] );
+		}
 		// Optional SEO fields from the Page Options box, set to the given text.
 		$meta = array();
 		foreach ( isset( $page_cfg['meta'] ) ? (array) $page_cfg['meta'] : array() as $key => $value ) {
@@ -253,11 +282,12 @@ function ffnc_cu_run( $save = false ) {
 			}
 			$report[] = array( 'page' => $page_cfg['page'] . ' (' . $key . ')', 'status' => $status, 'find' => $old, 'replace' => $value );
 		}
-		if ( $save && ( $content !== $original || $title !== $page->post_title ) ) {
+		if ( $save && ( $content !== $original || $title !== $page->post_title || $excerpt !== $page->post_excerpt ) ) {
 			wp_update_post( array(
 				'ID'           => $page->ID,
 				'post_title'   => wp_slash( $title ),
 				'post_content' => wp_slash( $content ),
+				'post_excerpt' => wp_slash( $excerpt ),
 			) );
 		}
 		if ( $save ) {

@@ -54,21 +54,6 @@
      "sodium": 3040
     }
    },
-   "dunkin": {
-    "lines": [
-     {
-      "id": "snackin-bacon",
-      "qty": 3
-     }
-    ],
-    "totals": {
-     "calories": 570,
-     "protein": 30,
-     "carbs": 30,
-     "fat": 36,
-     "sodium": 1500
-    }
-   },
    "kfc": {
     "lines": [
      {
@@ -338,16 +323,20 @@
    "dunkin": {
     "lines": [
      {
+      "id": "turkey-sausage-wake-up-wrap",
+      "qty": 1
+     },
+     {
       "id": "snackin-bacon",
-      "qty": 2
+      "qty": 1
      }
     ],
     "totals": {
-     "calories": 380,
-     "protein": 20,
-     "carbs": 20,
-     "fat": 24,
-     "sodium": 1000
+     "calories": 420,
+     "protein": 21,
+     "carbs": 25,
+     "fat": 27,
+     "sodium": 1160
     }
    },
    "kfc": {

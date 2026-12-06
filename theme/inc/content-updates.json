@@ -1059,5 +1059,161 @@
     "replace": "We’re not a medical or dietary advice service."
    }
   ]
+ },
+ {
+  "page": "calculators/panda-express-nutrition-calculator",
+  "changes": [
+   {
+    "dedupe": true,
+    "find": "Apart from the 45-calorie Super Greens entree portion,",
+    "replace": "Apart from the 45-calorie Super Greens entree portion,"
+   },
+   {
+    "dedupe": true,
+    "find": "Apart from the Super Greens entree portion (45 calories),",
+    "replace": "Apart from the Super Greens entree portion (45 calories),"
+   }
+  ]
+ },
+ {
+  "page": "calculators/panera-bread-nutrition-calculator",
+  "changes": [
+   {
+    "dedupe": true,
+    "find": "Served in a bread bowl, Broccoli Cheddar Soup is 930 calories, 510 more than a regular bowl (420 calories).",
+    "replace": "Served in a bread bowl, Broccoli Cheddar Soup is 930 calories, 510 more than a regular bowl (420 calories)."
+   }
+  ]
+ },
+ {
+  "page": "calculators/taco-bell-nutrition-calculator",
+  "changes": [
+   {
+    "find": "In this calculator, the Crunchy Taco, the Nacho Cheese Doritos Locos Taco and Cinnamon Twists (170 calories each) are the lowest-calorie items, compared with 530 calories for a Crunchwrap Supreme and 730 for Nachos BellGrande.",
+    "replace": "Leaving out drinks, the lowest-calorie items in this calculator are a side of Black Beans (50 calories), then Black Beans & Rice and the Chicken Soft Taco (160 calories each), compared with 530 calories for a Crunchwrap Supreme and 730 for Nachos BellGrande."
+   },
+   {
+    "find": "the highest-calorie item in this calculator.",
+    "replace": "the highest-calorie item on the regular menu here; only the Sausage Breakfast Crunchwrap (740 calories) and a 12-pack of Cinnabon Delights (1,010 calories) have more."
+   },
+   {
+    "find": "the lowest-calorie burrito in this calculator.",
+    "replace": "the lowest-calorie burrito outside breakfast in this calculator; the Cheesy Toasted Breakfast Burritos start at 340 calories."
+   }
+  ]
+ },
+ {
+  "page": "calculators/dunkin-calories-calculator",
+  "changes": [
+   {
+    "find": "Of the donuts here, the Glazed Donut has the fewest calories at 240, followed by the Chocolate Frosted Donut (260) and the Boston Kreme Donut (270).",
+    "replace": "Of the donuts here, the Sugared Donut has the fewest calories at 210, followed by the Glazed Donut (240), the Jelly Donut (250) and the Chocolate Frosted Donut (260); a Boston Kreme Donut is 270."
+   }
+  ]
+ },
+ {
+  "page": "calculators/mcdonalds-calories-calculator",
+  "changes": [
+   {
+    "find": "and a small Sweet Tea is 100 calories.",
+    "replace": "and a small Sweet Tea is 170 calories."
+   }
+  ]
+ },
+ {
+  "page": "calculators/wendys-calories-calculator",
+  "changes": [
+   {
+    "find": "were checked line by line on September 25, 2026.",
+    "replace": "were checked line by line on September 25, 2026, and again on December 6, 2026."
+   }
+  ]
+ },
+ {
+  "page": "calculators/burger-king-nutrition-calculator",
+  "changes": [
+   {
+    "find": "were checked item by item on September 26, 2026.",
+    "replace": "were checked item by item on September 26, 2026, and again on December 6, 2026."
+   }
+  ]
+ },
+ {
+  "page": "fast-food-under-500-calories",
+  "changes": [
+   {
+    "find": "Every main item here is 500 calories or less as served,",
+    "replace": "Every main item here is under 500 calories as served,"
+   }
+  ],
+  "meta": {
+   "_ffnc_meta_description": "Fast food main items under 500 calories from 18 chains, sorted by protein, with official nutrition values."
+  }
+ },
+ {
+  "page": "small-portion-high-protein-fast-food",
+  "changes": [
+   {
+    "find": "Most protein per calorie, under 400 calories",
+    "replace": "Most protein per calorie, 400 calories or less"
+   }
+  ],
+  "meta": {
+   "_ffnc_meta_description": "Smaller fast food orders that still bring the protein: items of 400 calories or less ranked by protein per calorie, plus an order builder for small appetites."
+  }
+ },
+ {
+  "page": "fast-food-cheat-sheets",
+  "changes": [
+   {
+    "find": "Each one lists the highest-protein items under 400 calories and the lightest sides, drinks and treats.",
+    "replace": "Each one lists the highest-protein items of 400 calories or less and the lightest sides, drinks and treats."
+   }
+  ],
+  "meta": {
+   "_ffnc_seo_title": "Printable Fast Food Cheat Sheets: 400 Calories or Less",
+   "_ffnc_meta_description": "One printable card per chain: the highest-protein items of 400 calories or less and the lightest sides and drinks."
+  }
+ },
+ {
+  "page": "sodium-in-fast-food",
+  "post_type": "post",
+  "changes": [
+   {
+    "find": "Lower-Sodium Fast Food: Mains Under 600mg Sodium",
+    "replace": "Lower-Sodium Fast Food: Mains With 600mg Sodium or Less"
+   }
+  ],
+  "excerpt": {
+   "find": "Average and highest sodium per main item at 15 U.S. chains, how that compares with the 2,300 mg daily limit, and easy ways to cut back.",
+   "replace": "Average and highest sodium per main item at 18 U.S. chains, how that compares with the 2,300 mg daily limit, and easy ways to cut back."
+  }
+ },
+ {
+  "page": "fast-food-on-glp-1-small-portions",
+  "post_type": "post",
+  "changes": [],
+  "excerpt": {
+   "find": "Eating less on Ozempic, Wegovy, Mounjaro or Zepbound? How to pick small fast food orders that still give you protein, with the best items from 15 chains.",
+   "replace": "Eating less on Ozempic, Wegovy, Mounjaro or Zepbound? How to pick small fast food orders that still give you protein, with the best items from 18 chains."
+  }
+ },
+ {
+  "page": "about",
+  "changes": [
+   {
+    "find": "We currently have full calculators live for 15 chains: McDonald’s, KFC, Subway, Dunkin’, Chipotle, Taco Bell, Wendy’s, Burger King, Domino’s, Pizza Hut, Chick-fil-A, Panera Bread, Five Guys, Panda Express and Dairy Queen",
+    "replace": "We currently have full calculators live for 18 chains: McDonald’s, KFC, Subway, Dunkin’, Chipotle, Taco Bell, Wendy’s, Burger King, Domino’s, Pizza Hut, Chick-fil-A, Panera Bread, Five Guys, Panda Express, Dairy Queen, Popeyes, QDOBA and Starbucks"
+   }
+  ]
+ },
+ {
+  "page": "editorial-policy",
+  "changes": [
+   {
+    "find": "We do not give medical or dietary advice, and no dietitian or medical professional currently reviews this site.",
+    "replace": "We do not give medical or dietary advice."
+   }
+  ]
  }
 ]

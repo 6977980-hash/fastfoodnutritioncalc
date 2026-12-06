@@ -305,13 +305,13 @@ function ffnc_su_section_low_sodium() {
 	$rows = ffnc_su_lowest_sodium_rows();
 	if ( $rows ) {
 		$h .= '<h2>Best Low-Sodium Pick at Each Fast Food Chain</h2>';
-		$h .= '<p>The lunch or dinner main with the least sodium at each chain, lowest first. Only mains with at least 200 calories and 15g of protein are counted, so single pieces, snacks and family sizes are left out.</p>';
+		$h .= '<p>The lunch or dinner main with the least sodium at each chain, lowest first. Only mains with at least 200 calories and 15g of protein are counted, so single pieces, snacks and family sizes are left out. That is why a smaller item in the list above, such as 8 Grilled Nuggets or a grilled chicken thigh, can have even less sodium than the pick shown here.</p>';
 		$h .= ffnc_render_item_rows_table( $rows, __( 'Lowest-sodium main item by chain', 'ffnc' ) );
 	}
 	$burgers = ffnc_su_burger_rows();
 	if ( $burgers ) {
 		$h .= '<h2>Lower-Sodium Fast Food Burgers</h2>';
-		$h .= '<p>Burgers are some of the saltiest mains because the bun, cheese, pickles and sauce all add sodium. These have the least, as served:</p>';
+		$h .= '<p>Burgers are some of the saltiest mains because the bun, cheese, pickles and sauce all add sodium. These have the least, as served. Five Guys publishes its burgers by part, so its rows are the bun and patties only; every topping you add, even ketchup or mustard, adds sodium:</p>';
 		$h .= ffnc_render_item_rows_table( $burgers, __( 'Burgers with the least sodium', 'ffnc' ) );
 		$h .= '<p>Skipping cheese, bacon and pickles lowers sodium further, but restaurants do not publish values for those changes, so they are not counted here.</p>';
 	}

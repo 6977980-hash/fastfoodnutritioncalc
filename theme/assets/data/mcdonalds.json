@@ -31,6 +31,10 @@
       {
         "date": "2026-10-25",
         "change": "Re-checked all existing items against McDonald's live U.S. nutrition data (no changes) and added saturated fat, sugar and fiber. Added Quarter Pounder Deluxe, Bacon Quarter Pounder, Double Cheeseburger, Daily Double, 40-piece McNuggets, McCrispy sandwiches, McCrispy Strips, Snack Wraps, McGriddles, breakfast bagels and biscuits, Hotcakes, Big Breakfast, Sausage Burrito, Oatmeal, Kids Fries, Apple Slices, cones, sundaes, cookie, shakes, smoothies, Frozen Coke, orange juice, unsweetened iced tea and a new McCafé coffee category. New fountain sodas were not added because McDonald's publishes them both with and without ice."
+      },
+      {
+        "date": "2026-12-06",
+        "change": "Fountain drinks re-checked against mcdonalds.com product pages (standard fill with ice): Coca-Cola (Small) 150 -> 200 calories, Sprite (Small) 140 -> 190, Sweet Tea (Small) 100 -> 170 and Sweet Tea (Medium) 130 -> 200, with matching carbs, sugar and sodium. The Medium sweet tea change on October 11 was wrong and is reversed here."
       }
     ]
   },
@@ -1069,46 +1073,62 @@
         {
           "id": "sweet-tea-medium",
           "name": "Sweet Tea (Medium)",
-          "calories": 130,
+          "calories": 200,
           "protein": 1,
-          "carbs": 31,
+          "carbs": 50,
           "fat": 0,
           "sodium": 20,
+          "sat_fat": 0,
+          "sugar": 47,
+          "fiber": 0,
           "addons": [],
-          "source_url": "https://www.mcdonalds.com/us/en-us/product/sweet-tea-medium.html"
+          "source_url": "https://www.mcdonalds.com/us/en-us/product/sweet-tea-medium.html",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "coke-small",
           "name": "Coca-Cola (Small)",
-          "calories": 150,
+          "calories": 200,
           "protein": 0,
-          "carbs": 39,
+          "carbs": 53,
           "fat": 0,
-          "sodium": 40,
+          "sodium": 50,
+          "sat_fat": 0,
+          "sugar": 53,
+          "fiber": 0,
           "addons": [],
-          "source_url": "https://www.mcdonalds.com/dnaapp/itemDetails?country=US&language=en&showLiveData=true&item=200611"
+          "source_url": "https://www.mcdonalds.com/us/en-us/product/coca-cola-small.html",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "sprite-small",
           "name": "Sprite (Small)",
-          "calories": 140,
+          "calories": 190,
           "protein": 0,
-          "carbs": 35,
+          "carbs": 49,
           "fat": 0,
-          "sodium": 70,
+          "sodium": 90,
+          "sat_fat": 0,
+          "sugar": 49,
+          "fiber": 0,
           "addons": [],
-          "source_url": "https://www.mcdonalds.com/dnaapp/itemDetails?country=US&language=en&showLiveData=true&item=200615"
+          "source_url": "https://www.mcdonalds.com/us/en-us/product/sprite-small.html",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "sweet-tea-small",
           "name": "Sweet Tea (Small)",
-          "calories": 100,
-          "protein": 0,
-          "carbs": 26,
+          "calories": 170,
+          "protein": 1,
+          "carbs": 42,
           "fat": 0,
           "sodium": 15,
+          "sat_fat": 0,
+          "sugar": 40,
+          "fiber": 0,
           "addons": [],
-          "source_url": "https://www.mcdonalds.com/dnaapp/itemDetails?country=US&language=en&showLiveData=true&item=200627"
+          "source_url": "https://www.mcdonalds.com/us/en-us/product/sweet-tea-small.html",
+          "last_checked": "2026-12-06"
         },
         {
           "id": "mcflurry-oreo",

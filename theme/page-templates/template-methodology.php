@@ -44,7 +44,7 @@ $ffnc_contact_url = ffnc_page_url( 'contact' );
 
 		<h2 id="where-data-comes-from"><?php esc_html_e( 'Where the nutrition data comes from', 'ffnc' ); ?></h2>
 		<p><?php esc_html_e( 'Each restaurant has one dataset. The reference we check it against is the restaurant’s own published nutrition information for its U.S. menu — the official nutrition calculator, nutrition guide or PDF. Every calculator page links to that official source.', 'ffnc' ); ?></p>
-		<p><?php esc_html_e( 'Our priority order for sources is: (1) the restaurant’s official nutrition information, (2) the restaurant’s official menu documentation, (3) other primary public documentation. We do not fill gaps with guesses — if a value is not published, we leave it out rather than estimate it.', 'ffnc' ); ?></p>
+		<p><?php esc_html_e( 'Our priority order for sources is: (1) the restaurant’s official nutrition information, (2) the restaurant’s official menu documentation, (3) other primary public documentation. We do not fill gaps with guesses — if a value is not published, we leave it out rather than estimate it. The one kind of worked-out value we use is a removal add-on such as “No Cheese”, which is the difference between two official items (for example a Cheeseburger minus a Hamburger); the add-on says so.', 'ffnc' ); ?></p>
 
 		<h2 id="review-status"><?php esc_html_e( 'Current review status of every dataset', 'ffnc' ); ?></h2>
 		<p><?php esc_html_e( 'A dataset is marked “Verified” only after every value in it has been compared with the official source, and the date of that review is recorded. Until then it is marked “Pending” and its values should be treated as estimates. This table is generated automatically from the data files the calculators use.', 'ffnc' ); ?></p>
@@ -52,7 +52,7 @@ $ffnc_contact_url = ffnc_page_url( 'contact' );
 
 		<h2 id="serving-sizes"><?php esc_html_e( 'How serving sizes are handled', 'ffnc' ); ?></h2>
 		<p><?php esc_html_e( 'Every value is for one standard menu serving exactly as named (for example “French Fries (Medium)” or “Chicken McNuggets (10 pc)”), made with the standard recipe and no customizations. Sizes are separate menu items rather than scaled from each other, because restaurants do not scale portions linearly.', 'ffnc' ); ?></p>
-		<p><?php esc_html_e( 'A few restaurants publish nutrition by ingredient or component instead of by finished item. Chipotle is therefore calculated ingredient by ingredient, and Five Guys burgers and hot dogs are the sum of the official bun and patty (or hot dog) values — the item name says so. Where a source lists a value as “less than 1 g”, it is stored as 0 g.', 'ffnc' ); ?></p>
+		<p><?php esc_html_e( 'A few restaurants publish nutrition by ingredient or component instead of by finished item. Chipotle is therefore calculated ingredient by ingredient, and Five Guys burgers and hot dogs are the sum of the official bun and patty (or hot dog) values — the item name says so. Where a source lists a value as “less than 1 g”, it is usually stored as 0 g; where that would hide a real amount (for example fiber in KFC Gizzards), the value is shown as a dash instead.', 'ffnc' ); ?></p>
 
 		<h2 id="how-calculations-work"><?php esc_html_e( 'How the calculators add things up', 'ffnc' ); ?></h2>
 		<ul class="ffnc-list">
