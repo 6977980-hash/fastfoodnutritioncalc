@@ -102,12 +102,36 @@
 		var results = document.querySelector('[data-ffnc-search-results]');
 		if (!input || !results) { return; }
 
-		var index = { b: [], i: [] };
+		var index = { b: [] };
 		try {
 			var el = document.getElementById('ffnc-search-index');
 			if (el) { index = JSON.parse(el.textContent); }
 			else if (input.getAttribute('data-brands')) { index.b = JSON.parse(input.getAttribute('data-brands')); }
 		} catch (e) { /* keep empty index */ }
+
+		// Menu items are a separate file (built by scripts/build-search-items.js),
+		// fetched when the box is first used. A failed load is retried on the next use.
+		var loading = null;
+		var failed = false;
+		function query() { return input.value.trim().toLowerCase(); }
+		function loadItems() {
+			if (index.i || loading || !index.items || !window.fetch) { return; }
+			failed = false;
+			loading = fetch(index.items, { credentials: 'omit' }).then(function (r) {
+				if (!r.ok) { throw new Error('search ' + r.status); }
+				return r.json();
+			}).then(function (bySlug) {
+				var items = [];
+				index.b.forEach(function (b, n) {
+					// Items point at their row in the brand page's nutrition table.
+					(bySlug[b.slug] || []).forEach(function (it) { items.push([it[0], n, 'item-' + b.slug + '-' + it[1], it[2]]); });
+				});
+				index.i = items;
+			}).catch(function () { failed = true; }).then(function () {
+				loading = null;
+				if (query() && document.activeElement === input) { render(query()); }
+			});
+		}
 
 		var active = -1;
 
@@ -136,9 +160,9 @@
 		function render(q) {
 			if (!q) { close(); return; }
 			var brandHits = index.b.filter(function (b) { return b.name.toLowerCase().indexOf(q) !== -1; }).slice(0, 5);
-			var itemHits = (q.length >= 2 ? index.i : []).filter(function (it) { return it[0].toLowerCase().indexOf(q) !== -1; }).slice(0, 8);
+			var itemHits = (q.length >= 2 && index.i ? index.i : []).filter(function (it) { return it[0].toLowerCase().indexOf(q) !== -1; }).slice(0, 8);
 			if (!brandHits.length && !itemHits.length) {
-				results.innerHTML = '<p class="ffnc-search-none">No matching restaurant or item.</p>';
+				results.innerHTML = '<p class="ffnc-search-none">' + (loading ? 'Searching the menus\u2026' : failed ? 'Menu items could not load. Try again, or type a restaurant name.' : 'No matching restaurant or item.') + '</p>';
 				results.hidden = false;
 				input.setAttribute('aria-expanded', 'true');
 				return;
@@ -158,7 +182,8 @@
 			active = -1;
 		}
 
-		input.addEventListener('input', function () { render(input.value.trim().toLowerCase()); });
+		input.addEventListener('focus', loadItems);
+		input.addEventListener('input', function () { loadItems(); render(query()); });
 
 		input.addEventListener('keydown', function (e) {
 			if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }

@@ -44,18 +44,23 @@ function ffnc_home_tool_config() {
 	);
 }
 
-/** Print the tool. */
-function ffnc_home_tool() {
+/**
+ * Print the tool.
+ *
+ * @param array|null $example Row of ffnc_home_example_meals() shown as the total until a restaurant is picked.
+ */
+function ffnc_home_tool( $example = null ) {
 	$config = ffnc_home_tool_config();
 	$names  = wp_list_pluck( $config['brands'], 'name' );
 	natcasesort( $names );
 	$quick  = array_intersect( array( 'mcdonalds', 'chick-fil-a', 'dunkin', 'kfc', 'taco-bell', 'popeyes' ), array_keys( $names ) );
 	$rows   = array(
-		'protein' => array( __( 'Protein', 'ffnc' ), '0g' ),
-		'carbs'   => array( __( 'Carbs', 'ffnc' ), '0g' ),
-		'fat'     => array( __( 'Fat', 'ffnc' ), '0g' ),
-		'sodium'  => array( __( 'Sodium', 'ffnc' ), '0mg' ),
+		'protein' => array( __( 'Protein', 'ffnc' ), 'g' ),
+		'carbs'   => array( __( 'Carbs', 'ffnc' ), 'g' ),
+		'fat'     => array( __( 'Fat', 'ffnc' ), 'g' ),
+		'sodium'  => array( __( 'Sodium', 'ffnc' ), 'mg' ),
 	);
+	$totals = $example ? $example['totals'] : array_fill_keys( array( 'calories', 'protein', 'carbs', 'fat', 'sodium' ), 0 );
 	?>
 	<div class="ffnc-home-tool" id="ffnc-home-tool" role="region" aria-labelledby="ffnc-home-tool-title">
 		<script type="application/json" class="ffnc-home-config"><?php echo wp_json_encode( $config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
@@ -90,13 +95,15 @@ function ffnc_home_tool() {
 		</div>
 		<div class="ffnc-ht-col">
 			<div class="ffnc-ht-total">
-				<p class="ffnc-ht-cal"><strong data-total="calories">0</strong> <span><?php esc_html_e( 'calories', 'ffnc' ); ?></span></p>
+				<h3 class="ffnc-ht-facts"><?php esc_html_e( 'Meal Nutrition', 'ffnc' ); ?></h3>
+				<p class="ffnc-ht-for"><?php echo esc_html( $example ? sprintf( /* translators: %s order */ __( 'Example: %s', 'ffnc' ), $example['name'] ) : __( 'Your meal', 'ffnc' ) ); ?></p>
+				<p class="ffnc-ht-cal"><span><?php esc_html_e( 'Calories', 'ffnc' ); ?></span> <strong data-total="calories"><?php echo esc_html( ffnc_fmt_num( $totals['calories'] ) ); ?></strong></p>
 				<dl>
 					<?php foreach ( $rows as $key => $row ) : ?>
-						<div><dt><?php echo esc_html( $row[0] ); ?></dt><dd data-total="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $row[1] ); ?></dd></div>
+						<div><dt><?php echo esc_html( $row[0] ); ?></dt><dd data-total="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( ffnc_fmt_num( $totals[ $key ] ) . $row[1] ); ?></dd></div>
 					<?php endforeach; ?>
 				</dl>
-				<p class="ffnc-ht-status" role="status"><?php esc_html_e( 'Your meal total appears here as you add items.', 'ffnc' ); ?></p>
+				<p class="ffnc-ht-status" role="status"><?php esc_html_e( 'Choose a restaurant to add up your own.', 'ffnc' ); ?></p>
 			</div>
 			<div class="ffnc-ht-order" tabindex="-1" role="group" aria-label="<?php esc_attr_e( 'Your meal', 'ffnc' ); ?>" hidden>
 				<ul class="ffnc-ht-lines"></ul>

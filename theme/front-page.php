@@ -13,26 +13,43 @@ $live_count = count( $live );
 $item_count = ffnc_count_all_items();
 $method_url = ffnc_methodology_url();
 $compare_url = ffnc_compare_url();
-$hub_url    = ffnc_page_url( 'calculators' ) ? ffnc_page_url( 'calculators' ) : home_url( '/calculators/' );
 $reviewed   = ffnc_get_recently_reviewed();
+$ffnc_meals = ffnc_home_example_meals();
 ?>
 
-<section class="ffnc-hero ffnc-hero-tool">
-	<div class="ffnc-container ffnc-hero-inner">
+<section class="ffnc-hero">
+	<div class="ffnc-container">
 		<h1><?php esc_html_e( 'Fast Food Nutrition Calculators for Your Favorite Restaurant Menus', 'ffnc' ); ?></h1>
 		<p class="ffnc-hero-sub">
 			<?php echo esc_html( sprintf( /* translators: %d brands */ __( 'Build your order from %d U.S. fast food chains and see calories, protein, carbs, fat and sodium add up as you go.', 'ffnc' ), $live_count ) ); ?>
 		</p>
 	</div>
 	<div class="ffnc-container">
-		<?php ffnc_home_tool(); ?>
+		<?php ffnc_home_tool( $ffnc_meals ? $ffnc_meals[0] : null ); ?>
 		<p class="ffnc-hero-foot">
 			<?php echo esc_html( sprintf( /* translators: %s items */ __( '%s menu items and sizes. Free, independent, with the data source shown on every calculator.', 'ffnc' ), number_format_i18n( $item_count ) ) ); ?>
 		</p>
-		<div class="ffnc-hero-ctas">
-			<a class="ffnc-btn ffnc-btn-primary" href="<?php echo esc_url( $hub_url ); ?>"><?php esc_html_e( 'All Restaurant Calculators', 'ffnc' ); ?></a>
-			<a class="ffnc-btn ffnc-btn-ghost" href="#ffnc-how-it-works"><?php esc_html_e( 'How It Works', 'ffnc' ); ?></a>
-		</div>
+	</div>
+</section>
+
+<section class="ffnc-container ffnc-brands-section">
+	<h2><?php esc_html_e( 'Restaurant Calculators', 'ffnc' ); ?></h2>
+	<p><?php esc_html_e( 'Pick a brand below to open its calculator and full nutrition guide.', 'ffnc' ); ?></p>
+	<div class="ffnc-brand-grid">
+		<?php foreach ( $brands as $brand ) : ?>
+			<?php if ( ! empty( $brand['live'] ) ) : ?>
+				<a class="ffnc-brand-card" href="<?php echo esc_url( home_url( $brand['url'] ) ); ?>">
+					<?php echo ffnc_brand_badge_html( $brand, 'md' ); ?>
+					<span class="ffnc-brand-name"><?php echo esc_html( $brand['name'] ); ?></span>
+				</a>
+			<?php else : ?>
+				<span class="ffnc-brand-card ffnc-brand-card-soon" aria-disabled="true">
+					<?php echo ffnc_brand_badge_html( $brand, 'md' ); ?>
+					<span class="ffnc-brand-name"><?php echo esc_html( $brand['name'] ); ?></span>
+					<span class="ffnc-brand-cta ffnc-soon-tag"><?php esc_html_e( 'Coming Soon', 'ffnc' ); ?></span>
+				</span>
+			<?php endif; ?>
+		<?php endforeach; ?>
 	</div>
 </section>
 
@@ -55,27 +72,30 @@ $reviewed   = ffnc_get_recently_reviewed();
 	<p><?php esc_html_e( 'It works as a fast food calorie counter and a macro calculator in one. Every restaurant calculator also lists its items in a plain nutrition table, so you can look up a value without building an order.', 'ffnc' ); ?></p>
 </section>
 
-<?php $ffnc_meals = ffnc_home_example_meals(); ?>
 <section class="ffnc-container ffnc-home-examples">
 	<h2><?php esc_html_e( 'How Many Calories Are in a Fast Food Meal?', 'ffnc' ); ?></h2>
 	<?php if ( $ffnc_meals ) : $ffnc_cals = wp_list_pluck( wp_list_pluck( $ffnc_meals, 'totals' ), 'calories' ); ?>
 		<p><?php echo esc_html( sprintf( /* translators: 1 lowest 2 highest 3 fries and drink calories */ __( 'These everyday orders run from %1$s to %2$s calories. Sides and drinks count for a lot of that: medium fries and a medium Coca-Cola at McDonald’s add %3$s calories to any burger.', 'ffnc' ), ffnc_fmt_num( min( $ffnc_cals ) ), ffnc_fmt_num( max( $ffnc_cals ) ), do_shortcode( '[ff_val item="mcdonalds:fries-medium"]' ) + do_shortcode( '[ff_val item="mcdonalds:coke-medium"]' ) ) ); ?></p>
 		<div class="ffnc-table-scroll" tabindex="0" role="region" aria-label="<?php esc_attr_e( 'Nutrition in common fast food meals (scrollable)', 'ffnc' ); ?>">
-		<table class="ffnc-nutrition-table">
-			<thead><tr>
-				<?php foreach ( array( __( 'Order', 'ffnc' ), __( 'Calories', 'ffnc' ), __( 'Protein', 'ffnc' ), __( 'Carbs', 'ffnc' ), __( 'Fat', 'ffnc' ), __( 'Sodium', 'ffnc' ) ) as $ffnc_h ) : ?>
-					<th scope="col"><?php echo esc_html( $ffnc_h ); ?></th>
+		<table class="ffnc-nutrition-table" role="table"><?php // Roles: phones show the rows as cards, which would drop the table semantics. ?>
+			<thead role="rowgroup"><tr role="row">
+				<?php $ffnc_cols = array( 'calories' => __( 'Calories', 'ffnc' ), 'protein' => __( 'Protein', 'ffnc' ), 'carbs' => __( 'Carbs', 'ffnc' ), 'fat' => __( 'Fat', 'ffnc' ), 'sodium' => __( 'Sodium', 'ffnc' ) ); ?>
+				<th scope="col" role="columnheader"><?php esc_html_e( 'Order', 'ffnc' ); ?></th>
+				<?php foreach ( $ffnc_cols as $ffnc_h ) : ?>
+					<th scope="col" role="columnheader"><?php echo esc_html( $ffnc_h ); ?></th>
 				<?php endforeach; ?>
 			</tr></thead>
-			<tbody>
+			<tbody role="rowgroup">
 			<?php foreach ( $ffnc_meals as $ffnc_m ) : ?>
-				<tr>
-					<th scope="row"><?php echo esc_html( $ffnc_m['name'] ); ?> <a class="ffnc-home-meal-brand" href="<?php echo esc_url( home_url( $ffnc_m['brand']['url'] ) ); ?>"><?php echo esc_html( sprintf( /* translators: %s brand */ __( '%s calculator', 'ffnc' ), $ffnc_m['brand']['name'] ) ); ?></a></th>
-					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['calories'] ) ); ?></td>
-					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['protein'] ) ); ?>g</td>
-					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['carbs'] ) ); ?>g</td>
-					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['fat'] ) ); ?>g</td>
-					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['sodium'] ) ); ?>mg</td>
+				<tr role="row">
+					<th scope="row" role="rowheader"><?php echo esc_html( $ffnc_m['name'] ); ?> <a class="ffnc-home-meal-brand" href="<?php echo esc_url( home_url( $ffnc_m['brand']['url'] ) ); ?>"><?php echo esc_html( sprintf( /* translators: %s brand */ __( '%s calculator', 'ffnc' ), $ffnc_m['brand']['name'] ) ); ?></a></th>
+					<?php foreach ( $ffnc_cols as $ffnc_k => $ffnc_h ) : ?>
+						<?php if ( 'calories' === $ffnc_k ) : ?>
+							<td role="cell" class="ffnc-home-meal-cal"><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['calories'] ) ); ?><span class="ffnc-home-meal-bar" style="width:<?php echo (int) round( $ffnc_m['totals']['calories'] / max( $ffnc_cals ) * 100 ); ?>%" aria-hidden="true"></span></td>
+						<?php else : ?>
+							<td role="cell" data-label="<?php echo esc_attr( $ffnc_h ); ?>"><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals'][ $ffnc_k ] ) . ( 'sodium' === $ffnc_k ? 'mg' : 'g' ) ); ?></td>
+						<?php endif; ?>
+					<?php endforeach; ?>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -85,61 +105,6 @@ $reviewed   = ffnc_get_recently_reviewed();
 	<?php endif; ?>
 	<h3><?php esc_html_e( 'Planning by a number instead?', 'ffnc' ); ?></h3>
 	<?php echo ffnc_home_next_links(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function. ?>
-</section>
-
-<section class="ffnc-container ffnc-brands-section">
-	<h2><?php esc_html_e( 'Supported Restaurant Brands', 'ffnc' ); ?></h2>
-	<p><?php esc_html_e( 'Pick a brand below to open its calculator and full nutrition guide.', 'ffnc' ); ?></p>
-	<div class="ffnc-brand-grid">
-		<?php foreach ( $brands as $brand ) : ?>
-			<?php if ( ! empty( $brand['live'] ) ) : ?>
-				<a class="ffnc-brand-card" href="<?php echo esc_url( home_url( $brand['url'] ) ); ?>">
-					<?php echo ffnc_brand_badge_html( $brand, 'md' ); ?>
-					<span class="ffnc-brand-name"><?php echo esc_html( $brand['name'] ); ?></span>
-					<span class="ffnc-brand-cta"><?php esc_html_e( 'Calculate →', 'ffnc' ); ?></span>
-				</a>
-			<?php else : ?>
-				<span class="ffnc-brand-card ffnc-brand-card-soon" aria-disabled="true">
-					<?php echo ffnc_brand_badge_html( $brand, 'md' ); ?>
-					<span class="ffnc-brand-name"><?php echo esc_html( $brand['name'] ); ?></span>
-					<span class="ffnc-brand-cta ffnc-soon-tag"><?php esc_html_e( 'Coming Soon', 'ffnc' ); ?></span>
-				</span>
-			<?php endif; ?>
-		<?php endforeach; ?>
-	</div>
-	<p class="ffnc-brands-more"><a href="<?php echo esc_url( $hub_url ); ?>"><?php esc_html_e( 'View All Calculators', 'ffnc' ); ?></a></p>
-</section>
-
-<section class="ffnc-container ffnc-stats">
-	<div class="ffnc-stats-grid">
-		<div class="ffnc-stat"><span class="ffnc-stat-number"><?php echo esc_html( $live_count ); ?></span><span><?php esc_html_e( 'Restaurant Brands', 'ffnc' ); ?></span></div>
-		<div class="ffnc-stat"><span class="ffnc-stat-number"><?php echo esc_html( number_format_i18n( $item_count ) ); ?></span><span><?php esc_html_e( 'Menu Items & Sizes', 'ffnc' ); ?></span></div>
-		<div class="ffnc-stat"><span class="ffnc-stat-number">100%</span><span><?php esc_html_e( 'Free to Use', 'ffnc' ); ?></span></div>
-	</div>
-</section>
-
-<section class="ffnc-container ffnc-home-method" id="ffnc-data">
-	<h2><?php esc_html_e( 'How We Source Nutrition Data', 'ffnc' ); ?></h2>
-	<ul class="ffnc-method-points">
-		<li><strong><?php esc_html_e( 'One dataset per restaurant.', 'ffnc' ); ?></strong> <?php esc_html_e( 'The calculator, the nutrition table and the comparison tool all read the same file, so numbers always match.', 'ffnc' ); ?></li>
-		<li><strong><?php esc_html_e( 'Checked against the official source.', 'ffnc' ); ?></strong> <?php esc_html_e( 'Each calculator links to the restaurant’s own U.S. nutrition information and shows whether our data has been verified against it, and when.', 'ffnc' ); ?></li>
-		<li><strong><?php esc_html_e( 'U.S. menus only.', 'ffnc' ); ?></strong> <?php esc_html_e( 'Recipes differ by country, so these values should not be used for restaurants outside the United States.', 'ffnc' ); ?></li>
-		<li><strong><?php esc_html_e( 'Corrections welcome.', 'ffnc' ); ?></strong> <?php esc_html_e( 'If a number looks wrong you can report it; we review every report against the official source.', 'ffnc' ); ?></li>
-	</ul>
-	<p><?php esc_html_e( 'This is an independent resource, not affiliated with any restaurant brand on this site, and nothing here is medical or dietary advice.', 'ffnc' ); ?></p>
-	<?php if ( $reviewed ) : ?>
-		<h3><?php esc_html_e( 'Recently reviewed data', 'ffnc' ); ?></h3>
-		<ul class="ffnc-reviewed-list">
-			<?php foreach ( array_slice( $reviewed, 0, 6, true ) as $ffnc_slug => $ffnc_meta ) : $ffnc_b = ffnc_get_brand( $ffnc_slug ); ?>
-				<li><a href="<?php echo esc_url( home_url( $ffnc_b['url'] ) ); ?>"><?php echo esc_html( $ffnc_b['name'] ); ?></a> — <time datetime="<?php echo esc_attr( $ffnc_meta['last_reviewed'] ); ?>"><?php echo esc_html( ffnc_format_review_date( $ffnc_meta['last_reviewed'] ) ); ?></time></li>
-			<?php endforeach; ?>
-		</ul>
-	<?php endif; ?>
-	<p>
-		<?php if ( $method_url ) : ?><a href="<?php echo esc_url( $method_url ); ?>"><?php esc_html_e( 'Read our full data methodology', 'ffnc' ); ?></a> &middot; <?php endif; ?>
-		<?php if ( ffnc_page_url( 'disclaimer' ) ) : ?><a href="<?php echo esc_url( ffnc_page_url( 'disclaimer' ) ); ?>"><?php esc_html_e( 'Disclaimer', 'ffnc' ); ?></a> &middot; <?php endif; ?>
-		<?php if ( ffnc_page_url( 'about' ) ) : ?><a href="<?php echo esc_url( ffnc_page_url( 'about' ) ); ?>"><?php esc_html_e( 'About this project', 'ffnc' ); ?></a><?php endif; ?>
-	</p>
 </section>
 
 <?php
@@ -198,6 +163,30 @@ if ( $ffnc_blog_page_id ) {
 	endif;
 }
 ?>
+
+<section class="ffnc-container ffnc-home-method" id="ffnc-data">
+	<h2><?php esc_html_e( 'How We Source Nutrition Data', 'ffnc' ); ?></h2>
+	<ul class="ffnc-method-points">
+		<li><strong><?php esc_html_e( 'One dataset per restaurant.', 'ffnc' ); ?></strong> <?php esc_html_e( 'The calculator, the nutrition table and the comparison tool all read the same file, so numbers always match.', 'ffnc' ); ?></li>
+		<li><strong><?php esc_html_e( 'Checked against the official source.', 'ffnc' ); ?></strong> <?php esc_html_e( 'Each calculator links to the restaurant’s own U.S. nutrition information and shows whether our data has been verified against it, and when.', 'ffnc' ); ?></li>
+		<li><strong><?php esc_html_e( 'U.S. menus only.', 'ffnc' ); ?></strong> <?php esc_html_e( 'Recipes differ by country, so these values should not be used for restaurants outside the United States.', 'ffnc' ); ?></li>
+		<li><strong><?php esc_html_e( 'Corrections welcome.', 'ffnc' ); ?></strong> <?php esc_html_e( 'If a number looks wrong you can report it; we review every report against the official source.', 'ffnc' ); ?></li>
+	</ul>
+	<p><?php esc_html_e( 'This is an independent resource, not affiliated with any restaurant brand on this site, and nothing here is medical or dietary advice.', 'ffnc' ); ?></p>
+	<?php if ( $reviewed ) : ?>
+		<h3><?php esc_html_e( 'Recently reviewed data', 'ffnc' ); ?></h3>
+		<ul class="ffnc-reviewed-list">
+			<?php foreach ( array_slice( $reviewed, 0, 6, true ) as $ffnc_slug => $ffnc_meta ) : $ffnc_b = ffnc_get_brand( $ffnc_slug ); ?>
+				<li><a href="<?php echo esc_url( home_url( $ffnc_b['url'] ) ); ?>"><?php echo esc_html( $ffnc_b['name'] ); ?></a> — <time datetime="<?php echo esc_attr( $ffnc_meta['last_reviewed'] ); ?>"><?php echo esc_html( ffnc_format_review_date( $ffnc_meta['last_reviewed'] ) ); ?></time></li>
+			<?php endforeach; ?>
+		</ul>
+	<?php endif; ?>
+	<p>
+		<?php if ( $method_url ) : ?><a href="<?php echo esc_url( $method_url ); ?>"><?php esc_html_e( 'Read our full data methodology', 'ffnc' ); ?></a> &middot; <?php endif; ?>
+		<?php if ( ffnc_page_url( 'disclaimer' ) ) : ?><a href="<?php echo esc_url( ffnc_page_url( 'disclaimer' ) ); ?>"><?php esc_html_e( 'Disclaimer', 'ffnc' ); ?></a> &middot; <?php endif; ?>
+		<?php if ( ffnc_page_url( 'about' ) ) : ?><a href="<?php echo esc_url( ffnc_page_url( 'about' ) ); ?>"><?php esc_html_e( 'About this project', 'ffnc' ); ?></a><?php endif; ?>
+	</p>
+</section>
 
 <section class="ffnc-container ffnc-home-faq">
 	<h2><?php esc_html_e( 'Frequently Asked Questions', 'ffnc' ); ?></h2>

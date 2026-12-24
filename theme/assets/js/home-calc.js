@@ -34,7 +34,12 @@
 	var noteEl = orderEl.querySelector('.ffnc-order-addon-note');
 	var fullLink = $('.ffnc-ht-full');
 	var sourceEl = $('.ffnc-ht-source');
+	var forEl = $('.ffnc-ht-for');
 	var emptyStatus = statusEl.textContent;
+	// The page arrives with an example meal in the total; it comes back when no restaurant is picked.
+	var emptyFor = forEl.textContent;
+	var emptyTotals = {};
+	Object.keys(UNITS).forEach(function (k) { emptyTotals[k] = $('[data-total="' + k + '"]').textContent; });
 
 	var C = null;        // window.FFNCCalc once loaded
 	var loaded = {};     // slug -> { data, groups, byItem }
@@ -106,7 +111,8 @@
 		slug = '';
 		resetSearch('', !s ? 'Choose a restaurant first' : 'Loading menu\u2026');
 		popular.hidden = orderEl.hidden = sourceEl.hidden = true;
-		showTotals(null);
+		showTotals(null, !s);
+		forEl.textContent = s ? 'Your ' + cfg.brands[s].name + ' meal' : emptyFor;
 		root.setAttribute('aria-busy', s ? 'true' : 'false');
 		if (!s) { say(emptyStatus); return; }
 		say('Loading the ' + cfg.brands[s].name + ' menu\u2026');
@@ -237,11 +243,11 @@
 		statusEl.classList.toggle('is-swap', !!isSwap);
 	}
 
-	function showTotals(lines) {
+	function showTotals(lines, isExample) {
 		var totals = lines && C.computeTotals(lines);
 		var missing = lines && C.unavailableNutrients(lines);
 		Object.keys(UNITS).forEach(function (k) {
-			$('[data-total="' + k + '"]').textContent = (totals ? C.ui.fmt(totals[k]) : '0') + UNITS[k] + (missing && missing[k].length ? '+' : '');
+			$('[data-total="' + k + '"]').textContent = isExample ? emptyTotals[k] : (totals ? C.ui.fmt(totals[k]) : '0') + UNITS[k] + (missing && missing[k].length ? '+' : '');
 		});
 		if (!lines) { return; }
 		// What a "+" total leaves out, and how "No Cheese" was worked out.
