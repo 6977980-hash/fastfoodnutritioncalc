@@ -10,6 +10,33 @@
 (function () {
 	'use strict';
 
+	/**
+	 * What an add really did, for the status line. A line holds at most `max`,
+	 * so fewer units than asked for (or none) may have gone in.
+	 *
+	 * @param {Array} rows [{ name, asked, added }], one per item asked for.
+	 * @param {number} max Most units one line can hold.
+	 */
+	function addedMessage(rows, max) {
+		function names(list) {
+			return list.map(function (r) { return r.name; }).filter(function (n, i, all) { return all.indexOf(n) === i; }).join(', ');
+		}
+		var added = rows.filter(function (r) { return r.added > 0; });
+		var none = rows.filter(function (r) { return r.added === 0; });
+		var short = rows.filter(function (r) { return r.added < r.asked; });
+		var out = [];
+		if (added.length) {
+			out.push('Added ' + added.map(function (r) {
+				return (r.added < r.asked ? r.added + ' of ' : '') + (r.asked > 1 ? r.asked + ' \u00d7 ' : '') + r.name;
+			}).join(', ') + '.');
+		}
+		if (none.length) { out.push(names(none) + ' not added.'); }
+		if (short.length) { out.push('Maximum of ' + max + ' reached' + (rows.length > 1 ? ' for ' + names(short) : '') + '.'); }
+		return out.join(' ');
+	}
+	if (typeof module !== 'undefined' && module.exports) { module.exports = { addedMessage: addedMessage }; }
+	if (typeof document === 'undefined') { return; }
+
 	var root = document.getElementById('ffnc-home-tool');
 	if (!root) { return; }
 	var cfg;
@@ -152,8 +179,9 @@
 			menuHint: 'in the box above',
 			autoAdd: true,
 			onAdd: function (matched) {
-				matched.forEach(function (m) { addLine(m.item, m.addons, m.qty); });
-				changed('Added ' + matched.map(function (m) { return (m.qty > 1 ? m.qty + ' \u00d7 ' : '') + m.item.name; }).join(', ') + '.');
+				changed(addedMessage(matched.map(function (m) {
+					return { name: m.item.name, asked: m.qty, added: addLine(m.item, m.addons, m.qty) };
+				}), C.MAX_QTY));
 				// The answer button that was just used is gone.
 				if (document.activeElement === document.body) { orderEl.focus({ preventScroll: true }); }
 			}
@@ -191,23 +219,20 @@
 	/* ---- The order ---- */
 	function order() { return orders[slug]; }
 
+	/** Adds up to the line limit and returns how many units went in. */
 	function addLine(item, addons, qty) {
 		var key = C.lineKey(item, addons);
-		var same = order().filter(function (e) { return e.key === key; })[0];
-		if (same) {
-			same.qty = C.clampQty(same.qty + qty);
-		} else {
-			order().push({ key: key, item: item, addons: addons, qty: C.clampQty(qty) });
+		var line = order().filter(function (e) { return e.key === key; })[0];
+		if (!line) {
+			line = { key: key, item: item, addons: addons, qty: 0 };
+			order().push(line);
 		}
+		var before = line.qty;
+		line.qty = C.clampQty(before + qty);
+		return line.qty - before;
 	}
 	function addOne(item, qty) {
-		var key = C.lineKey(item, []);
-		if (order().some(function (e) { return e.key === key && e.qty >= C.MAX_QTY; })) {
-			say('Maximum of ' + C.MAX_QTY + ' reached for ' + item.name + '.');
-			return;
-		}
-		addLine(item, [], qty);
-		changed('Added ' + (qty > 1 ? qty + ' \u00d7 ' : '') + item.name + '.');
+		changed(addedMessage([{ name: item.name, asked: qty, added: addLine(item, [], qty) }], C.MAX_QTY));
 	}
 	function setQty(entry, qty) {
 		entry.qty = C.clampQty(qty);

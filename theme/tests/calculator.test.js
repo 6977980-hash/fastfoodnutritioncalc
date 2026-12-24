@@ -647,3 +647,15 @@ test('typed order: negative quantities are invalid, list marks are not', () => {
 	assert.deepEqual(ask('- two big macs\n- No Cheese', md).items, ['2x Big Mac [No Cheese]']);
 	assert.equal(ask('2 cheeseburgers and large fries', md).cal, 1080);
 });
+
+test('homepage: the "Added" message reports what really went in', () => {
+	const { addedMessage } = require('../assets/js/home-calc.js');
+	const row = (name, asked, added) => ({ name, asked, added });
+	const msg = (...rows) => addedMessage(rows, calc.MAX_QTY);
+	assert.equal(msg(row('Cheeseburger', 1, 1)), 'Added Cheeseburger.');
+	assert.equal(msg(row('Cheeseburger', 2, 2), row('Small Fries', 1, 1)), 'Added 2 \u00d7 Cheeseburger, Small Fries.');
+	assert.equal(msg(row('Cheeseburger', 2, 1)), 'Added 1 of 2 \u00d7 Cheeseburger. Maximum of 20 reached.');
+	assert.equal(msg(row('Cheeseburger', 2, 0)), 'Cheeseburger not added. Maximum of 20 reached.');
+	assert.equal(msg(row('Cheeseburger', 2, 1), row('Small Fries', 1, 1)), 'Added 1 of 2 \u00d7 Cheeseburger, Small Fries. Maximum of 20 reached for Cheeseburger.');
+	assert.equal(msg(row('Cheeseburger', 2, 0), row('Small Fries', 1, 1)), 'Added Small Fries. Cheeseburger not added. Maximum of 20 reached for Cheeseburger.');
+});
