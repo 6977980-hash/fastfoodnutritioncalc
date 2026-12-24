@@ -257,8 +257,11 @@
 					if (res.unmatched.length) { notes.push('Not found: ' + res.unmatched.join(', ') + '.'); }
 					res.choices.forEach(function (c) { notes.push('"' + c.line + '" was not added: type a whole number.'); });
 					if (res.zero.length) { notes.push('Quantity 0, not added: ' + res.zero.map(function (z) { return z.item.name; }).join(', ') + '.'); }
-					res.matched.forEach(function (r) {
-						if (r.meal) { notes.push('Only the ' + r.item.name + ' was counted for "' + r.line + '". Add its side and drink too.'); }
+					if (res.invalid.length) { notes.push('Invalid quantity, not added: ' + res.invalid.join(', ') + '. Type 1 or more.'); }
+					var needs = C.mealNeeds(res.matched, brand);
+					res.matched.forEach(function (r, i) {
+						var missing = needs[i] ? C.missingParts(needs[i]) : '';
+						if (missing) { notes.push(r.item.name + ' meal: still missing ' + missing + '. Add what you ordered.'); }
 						if (r.ignored.length) { notes.push(r.item.name + ', not applied: ' + r.ignored.join(', ') + '.'); }
 						if (r.capped) { notes.push(r.item.name + ' was limited to ' + C.MAX_QTY + '.'); }
 					});

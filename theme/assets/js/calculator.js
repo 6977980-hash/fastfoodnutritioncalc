@@ -453,7 +453,7 @@
 	 */
 	function questionToOrder(text) {
 		return String(text || '').split(/\r?\n/).map(function (line) {
-			var l = ' ' + line.replace(/[?!]/g, ' ') + ' ';
+			var l = ' ' + stripBullet(line).replace(/[?!]/g, ' ') + ' ';
 			l = l.replace(/\b(how many|how much|what (is|are)|whats|total)\b[^0-9]*?\b(calories|cals?|kcal|carbs|protein|macros|nutrition)\b( (are|is) (there )?)?( in)?/ig, ' ');
 			l = l.replace(/\b(calories|cals|kcal|nutrition facts|nutrition|macros) (in|for|of)\b/ig, ' ');
 			l = l.replace(/\bfrom [a-z' ]+$/i, ' ').replace(/\b(i (ate|had|got|ordered)|my order( is)?|i want)\b/ig, ' ');
@@ -560,6 +560,14 @@
 		return null;
 	}
 
+	/** "- 2 fries", "\u2022 2 fries": a list mark is not part of the item. "-2 fries" keeps its minus. */
+	function stripBullet(line) {
+		return line.replace(/^\s*(?:[-\u2013+]\s+|[*\u2022\u00b7]\s*)(?=\S)/, '');
+	}
+
+	/** "-2 fries", "\u22122 fries", "fries x-2", "minus 2 fries": not a quantity anyone can order. */
+	var NEGATIVE = /^\s*(?:[-\u2212\u2013]|(?:minus|negative)\s)\s*(?:\d+(?:\.\d+)?|\.\d+)\s*(?:x|\u00d7)?\s*|\s*(?:\s|x|\u00d7|qty:?)\s*[-\u2212]\d+(?:\.\d+)?\s*$/i;
+
 	/**
 	 * Read a pasted order (delivery app cart, receipt, a note) line by line.
 	 * Lines may also list items separated by commas ("2 Big Mac, 1 medium
@@ -572,13 +580,14 @@
 	 *   unmatched: [line],
 	 *   zero:      [{ item, line }]            asked for 0 of it, not added
 	 *   choices:   [{ item, addons, line, typed, options: [qty] }]  "1.5 burgers"
-	 *   suggestions: [{ line, items }]         sizes on the menu for a miss
+	 *   invalid:   [line]                      negative quantity, not added
+	 *   suggestions: [{ line, items, qty }]    sizes on the menu for a miss
 	 * }.
 	 */
 	function parseCart(text, data) {
 		var items = allItems(data).map(function (x) { return x.item; });
 		var exactNames = items.map(function (it) { return plainName(it.name); });
-		var out = { matched: [], unmatched: [], zero: [], choices: [], suggestions: [] };
+		var out = { matched: [], unmatched: [], zero: [], choices: [], invalid: [], suggestions: [] };
 		// The chain's own name says nothing about which item ("Chick-fil-A
 		// Nuggets" vs "Grilled Nuggets" for "chick fil a 12 nuggets").
 		var brandPhrase = normalizeName(data && data.brand ? data.brand : '').replace(/s$/, '');
@@ -662,8 +671,12 @@
 		}
 
 		function matchPiece(raw) {
-			var line = raw.replace(/\$\s*\d+(\.\d+)?/g, ' ').trim();
+			var line = stripBullet(raw.replace(/\$\s*\d+(\.\d+)?/g, ' ')).trim();
 			if (!line || line.length < 3) { return { skip: true }; }
+			if (NEGATIVE.test(line)) {
+				var known = bestItem(line.replace(NEGATIVE, ' ').trim(), 1, 1);
+				return { invalid: raw.trim(), score: known ? known.score : 0, value: known ? known.value : 0 };
+			}
 			var miss = /[a-z]{3}/i.test(line) ? { miss: raw.trim(), value: -0.25 } : { skip: true };
 			// An item's exact name always wins ("Chili Cheese Dogs (2)").
 			var r = bestItem(line, 1, 1);
@@ -816,7 +829,11 @@
 			if (!line) { return; }
 			out.unmatched.push(line);
 			var near = suggest(line);
-			if (near.length) { out.suggestions.push({ line: line, items: near }); }
+			if (!near.length) { return; }
+			// "2 fries" asks for two; the number in "12 nuggets" is a piece count.
+			var counted = near.some(function (it) { return /^\d/.test(variantOf(it.name).label); });
+			var lead = counted ? null : leadQty(stripBullet(line));
+			out.suggestions.push({ line: line, items: near, qty: clampQty(lead ? Math.max(1, Math.floor(lead.qty)) : 1) });
 		}
 
 		// Thousands separators ("1,000") are not item separators.
@@ -852,7 +869,7 @@
 					}
 					var r = matchPiece(joined);
 					// Report unknown items one by one, not as one long phrase.
-					if (r.miss && i - j > 1) { continue; }
+					if ((r.miss || (r.invalid && r.score < 0.85)) && i - j > 1) { continue; }
 					if (crossesAnd && r.item && (r.score < 0.85 || r.side)) { continue; }
 					// An exact name counts for every part it covers ("Hotcakes and Sausage").
 					var v = best[j].value + (r.skip ? 0 : (r.value === 1.5 ? r.value * (i - j) : r.value));
@@ -868,6 +885,8 @@
 					});
 				} else if (r.zero) {
 					out.zero.push(r.zero);
+				} else if (r.invalid) {
+					out.invalid.push(r.invalid);
 				} else if (r.choice) {
 					out.choices.push(r.choice);
 				} else if (r.miss) {
@@ -878,12 +897,44 @@
 		return out;
 	}
 
-	/** Did the order already list this meal's side or drink ("big mac meal with large fries")? */
-	function mealListed(item, data, others) {
-		function base(it) { var v = variantOf(it.name); return v ? v.base : it.name; }
-		var parts = [];
-		mealOptions(item, data, '').forEach(function (o) { o.items.forEach(function (it) { parts.push(base(it)); }); });
-		return others.some(function (it) { return it !== item && parts.indexOf(base(it)) >= 0; });
+	/** { side: 2, drink: 1 } -> "2 sides and 1 drink". */
+	function missingParts(need) {
+		return ['side', 'drink'].filter(function (role) { return need[role]; }).map(function (role) {
+			return need[role] + ' ' + role + (need[role] > 1 ? 's' : '');
+		}).join(' and ');
+	}
+
+	/** 'side', 'drink' or '' for an item that comes with a meal. */
+	function mealRole(item, data) {
+		var found = allItems(data).filter(function (x) { return x.item === item; })[0];
+		var type = found ? itemType(item, found.catName) : '';
+		return { fries: 'side', side: 'side', drink: 'drink', coffee: 'drink' }[type] || '';
+	}
+
+	/**
+	 * What each typed meal still misses: one side and one drink per meal,
+	 * less the sides and drinks in the same order. Returns one entry per
+	 * matched line: null, or { side: n, drink: n } for a meal. A match's
+	 * `meal.side` / `meal.drink` are already chosen or skipped for it, and
+	 * `forMeal` marks items a choice added (they belong to that meal only).
+	 */
+	function mealNeeds(matched, data) {
+		var have = { side: 0, drink: 0 };
+		matched.forEach(function (m) {
+			var role = m.meal || m.forMeal ? '' : mealRole(m.item, data);
+			if (role) { have[role] += m.qty; }
+		});
+		return matched.map(function (m) {
+			if (!m.meal) { return null; }
+			var need = {};
+			['side', 'drink'].forEach(function (role) {
+				var left = Math.max(0, m.qty - num(m.meal[role]));
+				var used = Math.min(left, have[role]);
+				have[role] -= used;
+				need[role] = left - used;
+			});
+			return need;
+		});
 	}
 
 	/**
@@ -1083,7 +1134,8 @@
 		nameScore: nameScore,
 		parseCart: parseCart,
 		mealOptions: mealOptions,
-		mealListed: mealListed,
+		mealNeeds: mealNeeds,
+		missingParts: missingParts,
 		questionToOrder: questionToOrder,
 		parseQuestion: parseQuestion,
 		isRemoval: isRemoval,
@@ -1456,23 +1508,25 @@
 				var next = askResult.querySelector('.ffnc-ask-choice, .ffnc-ask-add');
 				if (next) { next.focus({ preventScroll: true }); }
 			}
-			function pushItem(item, qty, addons, ignored) {
-				res.matched.push({ item: item, qty: qty, addons: addons || [], line: item.name, score: 1, ignored: ignored || [], meal: null, capped: false });
+			function pushItem(item, qty, addons, ignored, forMeal) {
+				res.matched.push({ forMeal: !!forMeal, item: item, qty: qty, addons: addons || [], line: item.name, score: 1, ignored: ignored || [], meal: null, capped: false });
 			}
 
-			// A meal whose side or drink was typed is counted as typed.
-			var listed = res.matched.map(function (m) { return m.item; });
-			res.suggestions.forEach(function (s) { listed = listed.concat(s.items); });
-			res.matched.forEach(function (m) {
-				if (m.meal && mealListed(m.item, data, listed)) { m.meal = null; m.asListed = true; }
+			// A typed meal is complete only with a side and a drink for each one.
+			var needs = mealNeeds(res.matched, data);
+			// "fries" without a size is asked for below, so do not ask for that side twice.
+			var asked = { side: 0, drink: 0 };
+			res.suggestions.forEach(function (s) {
+				var role = mealRole(s.items[0], data);
+				if (role) { asked[role] += s.qty; }
 			});
 
-			if (!res.matched.length && !res.choices.length && !res.zero.length && !res.suggestions.length) {
+			if (!res.matched.length && !res.choices.length && !res.zero.length && !res.invalid.length && !res.suggestions.length) {
 				para('ffnc-ask-none', 'Not on this ' + brandName + ' menu: ' + (res.unmatched.join(', ') || askInput.value.trim()) + '. Try item names from the menu below, e.g. "' + exampleOrder + '".');
 				return;
 			}
 			var lines = res.matched.map(function (m) { return { item: m.item, addons: m.addons, qty: m.qty }; });
-			var open = res.matched.some(function (m) { return m.meal; }) || res.choices.length > 0;
+			var open = needs.some(function (n) { return n && n.side + n.drink > 0; }) || res.choices.length > 0 || res.invalid.length > 0;
 			var changed = res.matched.some(function (m) { return m.ignored.length; });
 			if (lines.length) {
 				var t = computeTotals(lines);
@@ -1505,24 +1559,53 @@
 				if (how) { para('ffnc-paste-miss', how); }
 			}
 
-			res.matched.forEach(function (m) {
-				if (m.asListed) { para('ffnc-paste-miss', m.item.name + ' meal: only the sides and drinks you typed are counted. Add any that are missing.'); }
-				if (!m.meal) { return; }
+			res.matched.forEach(function (m, i) {
+				var need = needs[i];
+				if (!need || need.side + need.drink === 0) { return; }
 				var many = (m.qty > 1 ? m.qty + ' \u00d7 ' : '') + m.item.name;
-				var base = lineTotals({ item: m.item, addons: m.addons, qty: m.qty }).calories;
+				var base = lineTotals(lines[i]).calories;
 				var opts = mealOptions(m.item, data, m.meal.size);
+				var ask = {};
+				['side', 'drink'].forEach(function (role) {
+					var pending = Math.min(need[role], asked[role]);
+					asked[role] -= pending;
+					ask[role] = need[role] - pending;
+				});
+				var skip = function (role) { m.meal[role] = num(m.meal[role]) + ask[role]; };
 				if (!opts.length) {
-					para('ffnc-ask-question', 'Only the ' + m.item.name + ' is counted for the meal. Add the side and drink you ordered from the menu below.');
+					if (ask.side + ask.drink === 0) { return; }
+					choices(m.item.name + ' meal: still missing ' + missingParts(ask) + '. Add what you ordered from the menu below.', [
+						askButton('Leave it out', function () { skip('side'); skip('drink'); again(); })
+					]);
 					return;
 				}
-				choices('Which meal? Only the ' + m.item.name + ' is counted so far.', opts.map(function (o) {
-					var cal = o.items.reduce(function (c, it) { return c + num(it.calories) * m.qty; }, base);
-					return askButton('With ' + o.label + ': ' + fmt(cal) + ' cal', function () {
-						m.meal = null;
-						o.items.forEach(function (it) { pushItem(it, m.qty); });
-						again();
+				if (ask.side === m.qty && ask.drink === m.qty) {
+					choices('Which meal? Only the ' + m.item.name + ' is counted so far.', opts.map(function (o) {
+						var cal = o.items.reduce(function (c, it) { return c + num(it.calories) * m.qty; }, base);
+						return askButton('With ' + o.label + ': ' + fmt(cal) + ' cal', function () {
+							m.meal = null;
+							o.items.forEach(function (it) { pushItem(it, m.qty, [], [], true); });
+							again();
+						});
+					}).concat([askButton('Just ' + many + ': ' + fmt(base) + ' cal', function () { m.meal = null; again(); })]));
+					return;
+				}
+				// Part of the meal was typed: ask only for the rest.
+				['side', 'drink'].forEach(function (role) {
+					var n = ask[role];
+					if (!n) { return; }
+					var items = [];
+					opts.forEach(function (o) {
+						o.items.forEach(function (it) { if (items.indexOf(it) < 0 && mealRole(it, data) === role) { items.push(it); } });
 					});
-				}).concat([askButton('Just ' + many + ': ' + fmt(base) + ' cal', function () { m.meal = null; again(); })]));
+					choices(m.item.name + ' meal: which ' + role + '? ' + n + ' still missing.', items.map(function (it) {
+						return askButton((n > 1 ? n + ' \u00d7 ' : '') + it.name + ': +' + fmt(num(it.calories) * n) + ' cal', function () {
+							skip(role);
+							pushItem(it, n, [], [], true);
+							again();
+						});
+					}).concat([askButton(role === 'side' ? 'No side' : 'Water, a zero-calorie drink or no drink', function () { skip(role); again(); })]));
+				});
 			});
 			res.choices.forEach(function (c) {
 				choices('You typed ' + c.typed + ' \u00d7 ' + c.item.name + '. Menu items are counted whole. How many?', c.options.map(function (n) {
@@ -1536,15 +1619,18 @@
 			if (res.zero.length) {
 				para('ffnc-paste-miss', 'Not added (quantity 0): ' + res.zero.map(function (z) { return z.item.name; }).join(', ') + '.');
 			}
+			if (res.invalid.length) {
+				para('ffnc-ask-question', 'Invalid quantity, not added: ' + res.invalid.join(', ') + '. Type 1 or more.');
+			}
 			if (res.unmatched.length) {
 				para('ffnc-paste-miss', 'Not counted (not found on this menu): ' + res.unmatched.join(', ') + '.');
 			}
 			res.suggestions.forEach(function (s) {
 				choices('For "' + s.line + '", this menu has:', s.items.map(function (it) {
-					return askButton(it.name + ': ' + fmt(it.calories) + ' cal', function () {
+					return askButton((s.qty > 1 ? s.qty + ' \u00d7 ' : '') + it.name + ': ' + fmt(num(it.calories) * s.qty) + ' cal', function () {
 						res.suggestions.splice(res.suggestions.indexOf(s), 1);
 						res.unmatched.splice(res.unmatched.indexOf(s.line), 1);
-						pushItem(it, 1);
+						pushItem(it, s.qty);
 						again();
 					});
 				}));

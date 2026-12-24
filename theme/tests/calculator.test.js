@@ -510,8 +510,7 @@ test('typed order: "meal" is flagged and offers the published meal sets', () => 
 	// Sides the visitor typed are counted instead of offering a set.
 	const b = ask('big mac meal with large fries and a medium coke', md);
 	assert.deepEqual(b.items, ['1x Big Mac', '1x French Fries (Large)', '1x Coca-Cola (Medium)']);
-	assert.equal(calc.mealListed(bigMac, md, b.raw.matched.map(m => m.item)), true);
-	assert.equal(calc.mealListed(bigMac, md, [bigMac]), false);
+	assert.deepEqual(calc.mealNeeds(b.raw.matched, md)[0], { side: 0, drink: 0 });
 	assert.deepEqual(ask('2 large big mac meals and a hot fudge sundae', md).items, ['2x Big Mac', '1x Hot Fudge Sundae']);
 	// Names that contain the word are not meals to build.
 	const sub = brands.find(b => b.slug === 'subway').data;
@@ -593,4 +592,48 @@ test('item-dates.json is up to date (run node scripts/build-item-dates.js)', () 
 	assert.match(next.mcdonalds['big-mac'], / 2027-01-01$/);
 	assert.equal(next.mcdonalds.cheeseburger, stored.mcdonalds.cheeseburger);
 	assert.equal(itemHash({ calories: 1, name: 'a' }), itemHash({ calories: 1, name: 'b' }));
+});
+
+test('typed meals: what is still missing is counted per meal', () => {
+	const md = mdMenu();
+	const needs = q => calc.mealNeeds(calc.parseQuestion(q, md).matched, md).filter(Boolean);
+	const cal = q => ask(q, md).cal;
+	assert.deepEqual([needs('Big Mac meal'), cal('Big Mac meal')], [[{ side: 1, drink: 1 }], 580]);
+	assert.deepEqual([needs('Big Mac meal and medium fries'), cal('Big Mac meal and medium fries')], [[{ side: 0, drink: 1 }], 900]);
+	assert.deepEqual([needs('Big Mac meal and medium Coca-Cola'), cal('Big Mac meal and medium Coca-Cola')], [[{ side: 1, drink: 0 }], 850]);
+	assert.deepEqual(needs('Big Mac meal and fries'), [{ side: 1, drink: 1 }]);
+	assert.deepEqual([needs('2 Big Mac meals and one medium Coke'), cal('2 Big Mac meals and one medium Coke')], [[{ side: 2, drink: 1 }], 1430]);
+	const full = '2 Big Mac meals and 2 medium fries and 2 medium cokes';
+	assert.deepEqual([needs(full), cal(full)], [[{ side: 0, drink: 0 }], 2340]);
+	assert.deepEqual(needs('Big Mac meal and McChicken meal and medium fries'), [{ side: 0, drink: 1 }, { side: 1, drink: 1 }]);
+	assert.deepEqual(needs('Big Mac meal and small sprite'), [{ side: 1, drink: 0 }]);
+	assert.deepEqual(needs('Big Mac meal and apple pie'), [{ side: 1, drink: 1 }]);
+	assert.deepEqual(needs('2 Big Mac meals with medium fries and medium coke'), [{ side: 0, drink: 1 }]);
+	assert.equal(calc.missingParts({ side: 2, drink: 1 }), '2 sides and 1 drink');
+	assert.equal(calc.missingParts({ side: 0, drink: 0 }), '');
+	// A choice made for one meal does not feed another.
+	const m = calc.parseQuestion('Big Mac meal and McChicken meal', md).matched;
+	m[1].meal.side = 1;
+	m.push({ item: items(md).find(i => i.id === 'fries-medium'), qty: 1, addons: [], meal: null, forMeal: true });
+	assert.deepEqual(calc.mealNeeds(m, md), [{ side: 1, drink: 1 }, { side: 0, drink: 1 }, null]);
+	// An item without a size keeps its quantity in the size question.
+	assert.equal(calc.parseQuestion('2 fries', md).suggestions[0].qty, 2);
+	assert.equal(calc.parseQuestion('12 nuggets', md).suggestions[0].qty, 1);
+});
+
+test('typed order: negative quantities are invalid, list marks are not', () => {
+	const md = mdMenu();
+	for (const q of ['-2 cheeseburgers', '\u22122 cheeseburgers', '-2x cheeseburgers', '-1.5 cheeseburgers', 'cheeseburger -2', 'cheeseburger x-2', 'minus 2 cheeseburgers']) {
+		const r = calc.parseQuestion(q, md);
+		assert.deepEqual([r.matched.length, r.invalid.length, r.unmatched.length], [0, 1, 0], q);
+	}
+	const r = calc.parseQuestion('Big Mac and -2 cheeseburgers', md);
+	assert.deepEqual([r.matched.map(m => m.item.id), r.invalid], [['big-mac'], ['-2 cheeseburgers']]);
+	assert.deepEqual(calc.parseCart('-2 Bacon, Egg & Cheese Biscuit', md).matched, []);
+	for (const mark of ['- ', '* ', '\u2022 ', '\u2022', '\u2013 ', '']) {
+		assert.deepEqual(ask(mark + '2 cheeseburgers', md).items, ['2x Cheeseburger'], mark);
+		assert.equal(calc.parseCart(mark + '2 cheeseburgers\n' + mark + '1 large fries', md).matched.length, 2, mark);
+	}
+	assert.deepEqual(ask('- two big macs\n- No Cheese', md).items, ['2x Big Mac [No Cheese]']);
+	assert.equal(ask('2 cheeseburgers and large fries', md).cal, 1080);
 });
