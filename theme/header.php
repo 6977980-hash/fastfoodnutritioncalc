@@ -5,20 +5,18 @@
  * @package FastFoodNutritionCalculators
  */
 
+// Menu items for the search box are fetched when it is first used (main.js).
 $ffnc_brands_for_search = array();
-$ffnc_items_for_search  = array();
+$ffnc_search_items_file = '/assets/generated/search-items.json';
 foreach ( ffnc_get_live_brands() as $ffnc_slug => $ffnc_b ) {
 	$ffnc_brands_for_search[] = array(
+		'slug'      => $ffnc_slug,
 		'name'      => $ffnc_b['name'],
 		'url'       => home_url( $ffnc_b['url'] ),
 		'abbr'      => ffnc_get_brand_abbr( $ffnc_b ),
 		'color'     => ffnc_get_brand_color( $ffnc_b ),
 		'colorDark' => ffnc_darken_hex( ffnc_get_brand_color( $ffnc_b ), 0.32 ),
 	);
-	// Menu items point at their row in the brand page's nutrition table.
-	foreach ( ffnc_get_brand_items( $ffnc_slug ) as $ffnc_it ) {
-		$ffnc_items_for_search[] = array( $ffnc_it['name'], count( $ffnc_brands_for_search ) - 1, 'item-' . $ffnc_slug . '-' . $ffnc_it['id'], $ffnc_it['calories'] );
-	}
 }
 ?>
 <!DOCTYPE html>
@@ -96,7 +94,7 @@ foreach ( ffnc_get_live_brands() as $ffnc_slug => $ffnc_b ) {
 				aria-controls="ffnc-brand-search-results"
 				data-ffnc-brand-search
 			>
-			<script type="application/json" id="ffnc-search-index"><?php echo wp_json_encode( array( 'b' => $ffnc_brands_for_search, 'i' => $ffnc_items_for_search ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
+			<script type="application/json" id="ffnc-search-index"><?php echo wp_json_encode( array( 'b' => $ffnc_brands_for_search, 'items' => FFNC_URI . $ffnc_search_items_file . '?v=' . substr( (string) md5_file( FFNC_DIR . $ffnc_search_items_file ), 0, 8 ) ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
 			<div class="ffnc-brand-search-results" id="ffnc-brand-search-results" role="listbox" data-ffnc-search-results hidden></div>
 		</div>
 
