@@ -112,3 +112,66 @@ function ffnc_home_tool() {
 	</div>
 	<?php
 }
+
+/**
+ * Everyday orders for the homepage's worked examples, totalled from the same
+ * datasets as the calculators. An order with an unknown item id is left out.
+ *
+ * @return array Rows of { slug, brand, name, totals }.
+ */
+function ffnc_home_example_meals() {
+	$orders = array(
+		array( 'mcdonalds', __( 'Big Mac, medium fries and a medium Coca-Cola', 'ffnc' ), array( 'big-mac' => 1, 'fries-medium' => 1, 'coke-medium' => 1 ) ),
+		array( 'mcdonalds', __( '2 Cheeseburgers and large fries', 'ffnc' ), array( 'cheeseburger' => 2, 'fries-large' => 1 ) ),
+		array( 'mcdonalds', __( 'Double Quarter Pounder with Cheese, medium fries and a medium Coca-Cola', 'ffnc' ), array( 'double-quarter-pounder-cheese' => 1, 'fries-medium' => 1, 'coke-medium' => 1 ) ),
+		array( 'chick-fil-a', __( 'Chicken Sandwich, medium Waffle Potato Fries and lemonade', 'ffnc' ), array( 'chicken-sandwich' => 1, 'waffle-fries-medium' => 1, 'lemonade' => 1 ) ),
+		array( 'burger-king', __( 'Whopper and medium fries, no drink', 'ffnc' ), array( 'whopper' => 1, 'fries-medium' => 1 ) ),
+		array( 'taco-bell', __( '2 Crunchy Tacos and a Bean Burrito, no drink', 'ffnc' ), array( 'crunchy-taco' => 2, 'bean-burrito' => 1 ) ),
+	);
+	$rows = array();
+	foreach ( $orders as $order ) {
+		$brand  = ffnc_get_brand( $order[0] );
+		$totals = array_fill_keys( array( 'calories', 'protein', 'carbs', 'fat', 'sodium' ), 0 );
+		foreach ( $order[2] as $id => $qty ) {
+			$item = ffnc_get_brand_item( $order[0], $id );
+			if ( ! $brand || ! $item ) {
+				continue 2;
+			}
+			foreach ( $totals as $k => $sum ) {
+				$totals[ $k ] = $sum + (float) $item[ $k ] * $qty;
+			}
+		}
+		$rows[] = array( 'slug' => $order[0], 'brand' => $brand, 'name' => $order[1], 'totals' => $totals );
+	}
+	return $rows;
+}
+
+/**
+ * Calories saved by the smaller size of a McDonald's item, for the text.
+ *
+ * @param string $big   Item id.
+ * @param string $small Item id.
+ * @return string Formatted number.
+ */
+function ffnc_home_saving( $big, $small ) {
+	$a = ffnc_get_brand_item( 'mcdonalds', $big );
+	$b = ffnc_get_brand_item( 'mcdonalds', $small );
+	return $a && $b ? ffnc_fmt_num( $a['calories'] - $b['calories'] ) : '—';
+}
+
+/** Links that carry on from the tool; pages that are not published are left out. */
+function ffnc_home_next_links() {
+	$out = array();
+	foreach ( array(
+		'what-to-order'                => array( __( 'What Should I Order?', 'ffnc' ), __( 'orders that fit your calorie and protein target', 'ffnc' ) ),
+		'fast-food-day-planner'        => array( __( 'Day Planner', 'ffnc' ), __( 'add up a whole day from different restaurants', 'ffnc' ) ),
+		'fast-food-under-500-calories' => array( __( 'Fast food under 500 calories', 'ffnc' ), __( 'main items sorted by protein', 'ffnc' ) ),
+		'low-sodium-fast-food'         => array( __( 'Lower-sodium fast food', 'ffnc' ), __( 'main items with 600mg of sodium or less', 'ffnc' ) ),
+	) as $path => $link ) {
+		$url = ffnc_page_url( $path );
+		if ( $url ) {
+			$out[] = '<li><a href="' . esc_url( $url ) . '">' . esc_html( $link[0] ) . '</a>: ' . esc_html( $link[1] ) . '</li>';
+		}
+	}
+	return $out ? '<ul class="ffnc-home-next">' . implode( '', $out ) . '</ul>' : '';
+}

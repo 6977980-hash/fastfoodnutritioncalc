@@ -1215,5 +1215,16 @@
     "replace": "We do not give medical or dietary advice."
    }
   ]
+ },
+ {
+  "page": "500-calorie-fast-food-meals",
+  "post_type": "post",
+  "changes": [
+   {
+    "find": "link loads the meal so you can swap the side or add a sauce and see the new total.",
+    "replace": "link loads the meal so you can swap the side or add a sauce and see the new total.",
+    "insert_after": "<p>Want to try your own combination first? Build it in the <a href=\"/\">fast food nutrition calculator</a>: it shows how many calories each other size would add or save.</p>"
+   }
+  ]
  }
 ]

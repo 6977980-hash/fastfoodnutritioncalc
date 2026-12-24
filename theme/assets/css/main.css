@@ -1276,3 +1276,18 @@ html[data-ffnc-theme="dark"] .ffnc-ht-plus, html[data-ffnc-theme="dark"] .ffnc-h
 	.ffnc-ht-item { position: relative; align-items: flex-start; padding: 8px 10px; }
 	.ffnc-ht-item .ffnc-ht-plus { position: absolute; right: 10px; bottom: 8px; }
 }
+
+/* 1.17.0: homepage steps and example meals */
+.ffnc-home-how, .ffnc-home-examples { padding-top: 44px; }
+.ffnc-home-how h2, .ffnc-home-examples h2 { font-size: 1.7rem; }
+.ffnc-home-steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0 0 20px; }
+.ffnc-home-steps li { counter-increment: step; border-top: 3px solid var(--ffnc-blue); padding-top: 12px; }
+.ffnc-home-steps h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.ffnc-home-steps h3::before { content: counter(step) ". "; }
+.ffnc-home-steps p { margin: 0; }
+.ffnc-home-examples h3 { font-size: 1.05rem; margin: 20px 0 6px; }
+.ffnc-home-examples tbody th { white-space: normal; min-width: 210px; }
+.ffnc-home-meal-brand { display: block; font-size: 0.82rem; font-weight: 500; text-decoration: underline; }
+.ffnc-home-next { display: grid; gap: 6px; }
+.ffnc-home-next a { font-weight: 600; text-decoration: underline; }
+@media (max-width: 700px) { .ffnc-home-steps { grid-template-columns: 1fr; gap: 16px; } }
