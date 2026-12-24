@@ -14,6 +14,12 @@ function ffnc_enqueue_assets() {
 
 	wp_enqueue_script( 'ffnc-main', FFNC_URI . '/assets/js/main.js', array(), FFNC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
+	// Homepage meal builder: small on its own; it fetches the calculator engine
+	// and one restaurant's data only after the visitor picks that restaurant.
+	if ( is_front_page() ) {
+		wp_enqueue_script( 'ffnc-home-calc', FFNC_URI . '/assets/js/home-calc.js', array(), FFNC_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	}
+
 	// Only load the (heavier) calculator engine on pages that actually use it.
 	if ( is_page_template( 'page-templates/template-compare.php' ) ) {
 		wp_enqueue_script( 'ffnc-compare', FFNC_URI . '/assets/js/compare.js', array(), FFNC_VERSION, true );

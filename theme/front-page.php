@@ -17,43 +17,74 @@ $hub_url    = ffnc_page_url( 'calculators' ) ? ffnc_page_url( 'calculators' ) : 
 $reviewed   = ffnc_get_recently_reviewed();
 ?>
 
-<section class="ffnc-hero">
+<section class="ffnc-hero ffnc-hero-tool">
 	<div class="ffnc-container ffnc-hero-inner">
 		<h1><?php esc_html_e( 'Fast Food Nutrition Calculators for Your Favorite Restaurant Menus', 'ffnc' ); ?></h1>
 		<p class="ffnc-hero-sub">
-			<?php echo esc_html( sprintf( /* translators: 1 brands 2 items */ __( 'Build your order from %1$d U.S. fast food chains and see calories, protein, carbs, fat and sodium add up as you go — %2$d menu items and sizes, free, independent, with the data source shown on every calculator.', 'ffnc' ), $live_count, $item_count ) ); ?>
+			<?php echo esc_html( sprintf( /* translators: %d brands */ __( 'Build your order from %d U.S. fast food chains and see calories, protein, carbs, fat and sodium add up as you go.', 'ffnc' ), $live_count ) ); ?>
+		</p>
+	</div>
+	<div class="ffnc-container">
+		<?php ffnc_home_tool(); ?>
+		<p class="ffnc-hero-foot">
+			<?php echo esc_html( sprintf( /* translators: %s items */ __( '%s menu items and sizes. Free, independent, with the data source shown on every calculator.', 'ffnc' ), number_format_i18n( $item_count ) ) ); ?>
 		</p>
 		<div class="ffnc-hero-ctas">
-			<a class="ffnc-btn ffnc-btn-primary" href="<?php echo esc_url( $hub_url ); ?>"><?php esc_html_e( 'Start Calculating', 'ffnc' ); ?></a>
+			<a class="ffnc-btn ffnc-btn-primary" href="<?php echo esc_url( $hub_url ); ?>"><?php esc_html_e( 'All Restaurant Calculators', 'ffnc' ); ?></a>
 			<a class="ffnc-btn ffnc-btn-ghost" href="#ffnc-how-it-works"><?php esc_html_e( 'How It Works', 'ffnc' ); ?></a>
 		</div>
 	</div>
 </section>
 
-<section class="ffnc-container ffnc-features" id="ffnc-how-it-works">
-	<h2><?php esc_html_e( 'Why Use Our Fast Food Calorie Calculators?', 'ffnc' ); ?></h2>
-	<div class="ffnc-feature-grid">
-		<div class="ffnc-feature-card">
-			<span class="ffnc-feature-icon" aria-hidden="true">🍟</span>
-			<h3><?php esc_html_e( 'Real Menu Items', 'ffnc' ); ?></h3>
-			<p><?php esc_html_e( 'Every calculator is organized the way the menu actually is — by category, with the items people search for most.', 'ffnc' ); ?></p>
+<section class="ffnc-container ffnc-home-how" id="ffnc-how-it-works">
+	<h2><?php esc_html_e( 'How the Fast Food Nutrition Calculator Works', 'ffnc' ); ?></h2>
+	<ol class="ffnc-home-steps">
+		<li>
+			<h3><?php esc_html_e( 'Choose a restaurant', 'ffnc' ); ?></h3>
+			<p><?php echo esc_html( sprintf( /* translators: %d brands */ __( 'Pick one of %d U.S. chains. One meal covers one restaurant.', 'ffnc' ), $live_count ) ); ?></p>
+		</li>
+		<li>
+			<h3><?php esc_html_e( 'Add what you order', 'ffnc' ); ?></h3>
+			<p><?php esc_html_e( 'Tap an item, search the menu, or type the whole order the way you would say it: “2 cheeseburgers and large fries”.', 'ffnc' ); ?></p>
+		</li>
+		<li>
+			<h3><?php esc_html_e( 'Read the total and try a swap', 'ffnc' ); ?></h3>
+			<p><?php esc_html_e( 'Calories and macros update with every change, and each size shows what it would add or save. Open the full calculator to add sauces, toppings and removals.', 'ffnc' ); ?></p>
+		</li>
+	</ol>
+	<p><?php esc_html_e( 'It works as a fast food calorie counter and a macro calculator in one. Every restaurant calculator also lists its items in a plain nutrition table, so you can look up a value without building an order.', 'ffnc' ); ?></p>
+</section>
+
+<?php $ffnc_meals = ffnc_home_example_meals(); ?>
+<section class="ffnc-container ffnc-home-examples">
+	<h2><?php esc_html_e( 'How Many Calories Are in a Fast Food Meal?', 'ffnc' ); ?></h2>
+	<?php if ( $ffnc_meals ) : $ffnc_cals = wp_list_pluck( wp_list_pluck( $ffnc_meals, 'totals' ), 'calories' ); ?>
+		<p><?php echo esc_html( sprintf( /* translators: 1 lowest 2 highest 3 fries and drink calories */ __( 'These everyday orders run from %1$s to %2$s calories. Sides and drinks count for a lot of that: medium fries and a medium Coca-Cola at McDonald’s add %3$s calories to any burger.', 'ffnc' ), ffnc_fmt_num( min( $ffnc_cals ) ), ffnc_fmt_num( max( $ffnc_cals ) ), do_shortcode( '[ff_val item="mcdonalds:fries-medium"]' ) + do_shortcode( '[ff_val item="mcdonalds:coke-medium"]' ) ) ); ?></p>
+		<div class="ffnc-table-scroll" tabindex="0" role="region" aria-label="<?php esc_attr_e( 'Nutrition in common fast food meals (scrollable)', 'ffnc' ); ?>">
+		<table class="ffnc-nutrition-table">
+			<thead><tr>
+				<?php foreach ( array( __( 'Order', 'ffnc' ), __( 'Calories', 'ffnc' ), __( 'Protein', 'ffnc' ), __( 'Carbs', 'ffnc' ), __( 'Fat', 'ffnc' ), __( 'Sodium', 'ffnc' ) ) as $ffnc_h ) : ?>
+					<th scope="col"><?php echo esc_html( $ffnc_h ); ?></th>
+				<?php endforeach; ?>
+			</tr></thead>
+			<tbody>
+			<?php foreach ( $ffnc_meals as $ffnc_m ) : ?>
+				<tr>
+					<th scope="row"><?php echo esc_html( $ffnc_m['name'] ); ?> <a class="ffnc-home-meal-brand" href="<?php echo esc_url( home_url( $ffnc_m['brand']['url'] ) ); ?>"><?php echo esc_html( sprintf( /* translators: %s brand */ __( '%s calculator', 'ffnc' ), $ffnc_m['brand']['name'] ) ); ?></a></th>
+					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['calories'] ) ); ?></td>
+					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['protein'] ) ); ?>g</td>
+					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['carbs'] ) ); ?>g</td>
+					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['fat'] ) ); ?>g</td>
+					<td><?php echo esc_html( ffnc_fmt_num( $ffnc_m['totals']['sodium'] ) ); ?>mg</td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
 		</div>
-		<div class="ffnc-feature-card">
-			<span class="ffnc-feature-icon" aria-hidden="true">📊</span>
-			<h3><?php esc_html_e( 'Full Macro Breakdown', 'ffnc' ); ?></h3>
-			<p><?php esc_html_e( 'See calories, protein, carbs, fat and sodium for each item and for your whole order as you build it.', 'ffnc' ); ?></p>
-		</div>
-		<div class="ffnc-feature-card">
-			<span class="ffnc-feature-icon" aria-hidden="true">🧩</span>
-			<h3><?php esc_html_e( 'Customizable Orders', 'ffnc' ); ?></h3>
-			<p><?php esc_html_e( 'Add extras, sauces and swaps to see how they change your total — before you get to the counter.', 'ffnc' ); ?></p>
-		</div>
-		<div class="ffnc-feature-card">
-			<span class="ffnc-feature-icon" aria-hidden="true">🔍</span>
-			<h3><?php esc_html_e( 'Independent & Transparent', 'ffnc' ); ?></h3>
-			<p><?php esc_html_e( 'We are not affiliated with any restaurant brand. Every calculator shows its market, the official source we check against, and its review status.', 'ffnc' ); ?></p>
-		</div>
-	</div>
+		<p class="ffnc-table-note"><?php esc_html_e( 'Standard U.S. recipes, before sauces or changes, from each restaurant’s official nutrition information.', 'ffnc' ); ?></p>
+	<?php endif; ?>
+	<h3><?php esc_html_e( 'Planning by a number instead?', 'ffnc' ); ?></h3>
+	<?php echo ffnc_home_next_links(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function. ?>
 </section>
 
 <section class="ffnc-container ffnc-brands-section">
@@ -87,12 +118,6 @@ $reviewed   = ffnc_get_recently_reviewed();
 	</div>
 </section>
 
-<section class="ffnc-container ffnc-intro-copy">
-	<h2><?php esc_html_e( 'A Free Way to Check Fast Food Calories Before You Order', 'ffnc' ); ?></h2>
-	<p><?php esc_html_e( "Menu boards rarely show the full nutrition picture, and adding up calories, protein, carbs and fat by hand for a whole order is tedious. Each calculator lets you tap through a restaurant's menu, add the items and extras you plan to order, and watch the total update instantly. Think of it as a fast food calorie counter and macro calculator in one. Every calculator page also has a plain HTML nutrition table of every menu item it covers, so you can scan values without using the calculator at all.", 'ffnc' ); ?></p>
-	<p><?php esc_html_e( 'This is an independent resource. We are not affiliated with, endorsed by, or sponsored by McDonald\'s, KFC, Subway or any other restaurant brand on this site, and nothing here is medical or dietary advice.', 'ffnc' ); ?></p>
-</section>
-
 <section class="ffnc-container ffnc-home-method" id="ffnc-data">
 	<h2><?php esc_html_e( 'How We Source Nutrition Data', 'ffnc' ); ?></h2>
 	<ul class="ffnc-method-points">
@@ -101,6 +126,7 @@ $reviewed   = ffnc_get_recently_reviewed();
 		<li><strong><?php esc_html_e( 'U.S. menus only.', 'ffnc' ); ?></strong> <?php esc_html_e( 'Recipes differ by country, so these values should not be used for restaurants outside the United States.', 'ffnc' ); ?></li>
 		<li><strong><?php esc_html_e( 'Corrections welcome.', 'ffnc' ); ?></strong> <?php esc_html_e( 'If a number looks wrong you can report it; we review every report against the official source.', 'ffnc' ); ?></li>
 	</ul>
+	<p><?php esc_html_e( 'This is an independent resource, not affiliated with any restaurant brand on this site, and nothing here is medical or dietary advice.', 'ffnc' ); ?></p>
 	<?php if ( $reviewed ) : ?>
 		<h3><?php esc_html_e( 'Recently reviewed data', 'ffnc' ); ?></h3>
 		<ul class="ffnc-reviewed-list">
@@ -177,13 +203,17 @@ if ( $ffnc_blog_page_id ) {
 	<h2><?php esc_html_e( 'Frequently Asked Questions', 'ffnc' ); ?></h2>
 	<?php
 	$ffnc_faq_method = $method_url ? ' <a href="' . esc_url( $method_url ) . '">' . esc_html__( 'See our methodology.', 'ffnc' ) . '</a>' : '';
+	$ffnc_needs      = get_page_by_path( 'how-many-calories-should-you-eat-in-a-day', OBJECT, 'post' );
+	$ffnc_faq_needs  = $ffnc_needs && 'publish' === $ffnc_needs->post_status ? ' <a href="' . esc_url( get_permalink( $ffnc_needs ) ) . '">' . esc_html__( 'Work out your own daily calories.', 'ffnc' ) . '</a>' : '';
 	echo do_shortcode( '[ff_faq]
 		[ff_faq_item question="Are these fast food calorie calculators official?"]No. This is an independent, unofficial resource. We are not affiliated with, endorsed by, or sponsored by any of the restaurant brands on this site. Brand names are used only to identify which menu each calculator covers.[/ff_faq_item]
 		[ff_faq_item question="Where does the nutrition data come from?"]Each restaurant has one dataset that we check against that restaurant\'s official U.S. nutrition information. Every calculator page links to the official source and shows whether the data has been verified and when. Datasets that have not been verified yet are clearly labeled, and their values should be treated as estimates.' . $ffnc_faq_method . '[/ff_faq_item]
 		[ff_faq_item question="Do the values apply outside the United States?"]No. Our datasets describe U.S. menus. The same item can have a different recipe, portion size and nutrition in other countries.[/ff_faq_item]
 		[ff_faq_item question="Do add-ons and sauces count toward the totals?"]Yes. A selected add-on adds every nutrient the restaurant publishes for it — calories, protein, carbohydrates, fat and sodium. If the restaurant does not publish one of those values for an add-on, the calculator does not count it as zero: it marks that total with a + and names the add-on it excludes.[/ff_faq_item]
 		[ff_faq_item question="Where can I find nutrition facts before ordering fast food?"]U.S. chains with 20 or more locations must post calories on their menus and give fuller nutrition information on request, and most publish a nutrition guide on their website or app. On this site, every calculator page lists the nutrition facts of the menu items it covers in one table and lets you add up your exact order, with a link to the restaurant\'s own source.[/ff_faq_item]
-		[ff_faq_item question="How do I count calories and macros for a fast food meal?"]Open the calculator for the restaurant, add each item at the size you order, then add sauces, toppings and drinks. The total shows calories, protein, carbs, fat and sodium for the whole meal. To count a day, use the day planner to add meals from different restaurants.[/ff_faq_item]
+		[ff_faq_item question="How do I count calories and macros for a fast food meal?"]Use the calculator at the top of this page: choose the restaurant, add each item at the size you order, and read the calories, protein, carbs, fat and sodium for the whole meal. For sauces, toppings or removals, open the full restaurant calculator from there; your order goes with you.[/ff_faq_item]
+		[ff_faq_item question="Is 840 calories a lot for one meal?"]It is 42% of the 2,000 calories a day used on U.S. nutrition labels, so more than a third of that day in one meal. Whether that is a lot for you depends on your own needs and what else you eat that day.' . $ffnc_faq_needs . '[/ff_faq_item]
+		[ff_faq_item question="How much does a smaller size save?"]At McDonald\'s, small fries instead of medium save ' . ffnc_home_saving( 'fries-medium', 'fries-small' ) . ' calories, and a small Coca-Cola instead of a medium saves ' . ffnc_home_saving( 'coke-medium', 'coke-small' ) . '. The calculator shows this difference beside every size before you switch.[/ff_faq_item]
 		[ff_faq_item question="Is it free to use these calculators?"]Yes. Every calculator is free, with no account or sign-up.[/ff_faq_item]
 	[/ff_faq]' );
 	// The FAQ shortcode above runs outside the normal the_content pipeline

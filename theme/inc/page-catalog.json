@@ -1,5 +1,25 @@
 {
- "_readme": "Hand-picked lists for the generated item, meal, comparison and vegetarian pages (inc/item-pages.php). Every id must exist in assets/data/<brand>.json; tests/calculator.test.js checks this. Item pages themselves need no entry here: every menu item (grouped by size) gets one.",
+ "_readme": "Hand-picked lists for the generated item, meal, comparison and vegetarian pages (inc/item-pages.php) and, under popular, the quick picks in the homepage meal builder (inc/home-tool.php). Every id must exist in assets/data/<brand>.json; tests/calculator.test.js checks this. Item pages themselves need no entry here: every menu item (grouped by size) gets one.",
+ "popular": {
+  "mcdonalds": ["big-mac", "fries-medium", "coke-medium", "nuggets-10", "mcchicken", "quarter-pounder-cheese", "cheeseburger", "egg-mcmuffin"],
+  "chick-fil-a": ["chicken-sandwich", "waffle-fries-medium", "nuggets-8", "spicy-chicken-sandwich", "grilled-nuggets-8", "chicken-biscuit", "mac-cheese-medium", "lemonade"],
+  "taco-bell": ["crunchy-taco", "crunchwrap-supreme", "cheesy-gordita-crunch", "bean-burrito", "quesadilla-chicken", "nacho-fries-regular", "mexican-pizza", "baja-blast-20"],
+  "burger-king": ["whopper", "whopper-cheese", "bacon-king", "original-chicken-sandwich", "royal-crispy-chicken", "chicken-fries-8", "fries-medium", "onion-rings-medium"],
+  "wendys": ["daves-single", "baconator", "jr-cheeseburger", "spicy-chicken-sandwich", "classic-chicken-sandwich", "nuggets-10", "chili", "frosty-jr"],
+  "subway": ["italian-bmt", "turkey-breast", "tuna", "meatball-marinara", "sweet-onion-chicken-teriyaki", "grilled-chicken", "steak-cheese", "cookie-choc-chip"],
+  "kfc": ["or-breast", "or-drumstick", "ec-breast", "chicken-sandwich", "famous-bowl", "mashed-potatoes-gravy", "secret-fries", "biscuit"],
+  "dunkin": ["glazed-donut", "boston-kreme-donut", "iced-coffee-cream-sugar-medium", "iced-latte-medium", "bacon-egg-cheese-croissant", "hash-browns", "plain-bagel", "glazed-munchkin-1"],
+  "chipotle": ["chicken", "steak", "white-rice", "black-beans", "cheese", "guacamole", "sour-cream", "chips"],
+  "dominos": ["cheese-slice", "pepperoni-slice", "deluxe-slice", "extravaganzza-slice", "thin-cheese-slice", "cheesy-bread-1", "plain-wings-4", "chocolate-lava-cake"],
+  "pizza-hut": ["pepperoni-pan-slice", "cheese-pan-slice", "supreme-pan-slice", "pepperoni-hand-tossed-slice", "pepperoni-stuffed-slice", "breadsticks-1", "traditional-wing-1", "fries"],
+  "panera-bread": ["broccoli-cheddar-cup", "broccoli-cheddar-bread-bowl", "caesar-salad-with-chicken-half", "fuji-apple-chicken-salad-whole", "bacon-turkey-bravo-on-tomato-basil-whole", "grilled-cheese-on-classic-white-loaf-whole", "cinnamon-crunch-bagel", "chocolate-chipper-cookie"],
+  "five-guys": ["hamburger", "little-hamburger", "hot-dog", "little-fries", "regular-fries", "large-cajun-fries", "vanilla-shake", "peanuts"],
+  "panda-express": ["orange-chicken", "beijing-beef", "broccoli-beef", "grilled-teriyaki-chicken", "honey-walnut-shrimp", "chow-mein", "fried-rice", "cream-cheese-rangoon-3"],
+  "dairy-queen": ["oreo-blizzard-medium", "reeses-blizzard-medium", "original-cheeseburger", "chicken-strip-basket-4", "fries-regular", "cheese-curds-regular", "chocolate-dipped-cone-medium", "vanilla-shake-medium"],
+  "popeyes": ["chicken-sandwich-classic", "chicken-sandwich-spicy", "tenders-3", "chicken-breast", "cajun-fries-regular", "mac-cheese-regular", "red-beans-rice-regular", "biscuit"],
+  "qdoba": ["chicken-queso-bowl", "chicken-queso-burrito", "keto-bowl-chicken", "grilled-adobo-chicken-3-5-oz", "cilantro-lime-rice-4-oz", "black-beans-4-oz", "hand-crafted-guacamole-2-oz", "three-cheese-queso-2-oz"],
+  "starbucks": ["caffe-latte-grande", "pumpkin-spice-latte-grande", "caramel-frappuccino-blended-beverage-grande", "cold-brew-grande", "vanilla-sweet-cream-cold-brew-grande", "pink-drink-grande", "bacon-gouda-and-egg-sandwich", "chocolate-croissant"]
+ },
  "meals": [
   { "brand": "mcdonalds", "main": "big-mac", "name": "Big Mac Meal" },
   { "brand": "mcdonalds", "main": "quarter-pounder-cheese", "name": "Quarter Pounder with Cheese Meal" },

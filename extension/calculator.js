@@ -1215,6 +1215,16 @@
 		return 'Totals marked + are minimums: the official source does not publish ' + parts.join('; ') + ', so those values are not counted (they are not assumed to be zero).';
 	}
 
+	// Page helpers for the homepage meal builder (home-calc.js).
+	api.ui = {
+		askPanel: askPanel,
+		orderExample: orderExample,
+		fmt: fmt,
+		humanDate: humanDate,
+		describeUnavailable: describeUnavailable,
+		addonSources: addonSources
+	};
+
 	/* ------------------------------------------------------------------
 	 * Boot
 	 * ---------------------------------------------------------------- */
@@ -1245,6 +1255,218 @@
 					mount.classList.add('ffnc-calc-ready');
 					if (window.console) { console.error(err); }
 				});
+		});
+	}
+
+	/**
+	 * "Type your order": reads the text in o.input, shows what was counted, what
+	 * still needs a choice and what was not found in o.result, and hands the
+	 * lines to o.onAdd(matched). Shared by the brand calculators and the
+	 * homepage meal builder (home-calc.js), so both read an order the same way.
+	 *
+	 * o: { data, brandName, example, input, result, button, addLabel, menuHint,
+	 *      autoAdd (skip the "Add" step when nothing is left to ask), onAdd }
+	 */
+	function askPanel(o) {
+		var data = o.data;
+		var brandName = o.brandName;
+		var menuHint = o.menuHint;
+		var askInput = o.input;
+		var askResult = o.result;
+		function runAsk() {
+			askResult.innerHTML = '';
+			if (!askInput.value.trim()) { return; }
+			var res = parseQuestion(askInput.value, data);
+			if (!addIfDone(res)) { showAsk(res); }
+		}
+		/** Opt-in: an order read in full, with nothing left to ask or report, is added straight away. */
+		function addIfDone(res) {
+			if (!o.autoAdd || !res.matched.length || res.choices.length || res.zero.length || res.invalid.length ||
+				res.unmatched.length || res.suggestions.length) { return false; }
+			if (res.matched.some(function (m) { return m.ignored.length || m.capped; })) { return false; }
+			if (mealNeeds(res.matched, data).some(function (n) { return n && n.side + n.drink > 0; })) { return false; }
+			finish(res);
+			return true;
+		}
+		function finish(res) {
+			askResult.innerHTML = '';
+			askInput.value = '';
+			o.onAdd(res.matched);
+		}
+		function askButton(text, onClick) {
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'ffnc-btn ffnc-share ffnc-ask-choice';
+			b.textContent = text;
+			b.addEventListener('click', onClick);
+			return b;
+		}
+		/** Show what was read, what still needs a choice and what was not counted. */
+		function showAsk(res) {
+			askResult.innerHTML = '';
+			function para(cls, text) {
+				var p = document.createElement('p');
+				p.className = cls;
+				p.textContent = text;
+				askResult.appendChild(p);
+				return p;
+			}
+			function choices(title, buttons) {
+				var box = document.createElement('div');
+				box.className = 'ffnc-ask-choices';
+				box.setAttribute('role', 'group');
+				box.setAttribute('aria-label', title);
+				var t = document.createElement('p');
+				t.className = 'ffnc-ask-question';
+				t.textContent = title;
+				box.appendChild(t);
+				buttons.forEach(function (b) { box.appendChild(b); });
+				askResult.appendChild(box);
+			}
+			function again() {
+				if (addIfDone(res)) { return; }
+				showAsk(res);
+				var next = askResult.querySelector('.ffnc-ask-choice, .ffnc-ask-add');
+				if (next) { next.focus({ preventScroll: true }); }
+			}
+			function pushItem(item, qty, addons, ignored, forMeal) {
+				res.matched.push({ forMeal: !!forMeal, item: item, qty: qty, addons: addons || [], line: item.name, score: 1, ignored: ignored || [], meal: null, capped: false });
+			}
+
+			// A typed meal is complete only with a side and a drink for each one.
+			var needs = mealNeeds(res.matched, data);
+			// "fries" without a size is asked for below, so do not ask for that side twice.
+			var asked = { side: 0, drink: 0 };
+			res.suggestions.forEach(function (s) {
+				var role = mealRole(s.items[0], data);
+				if (role) { asked[role] += s.qty; }
+			});
+
+			if (!res.matched.length && !res.choices.length && !res.zero.length && !res.invalid.length && !res.suggestions.length) {
+				para('ffnc-ask-none', 'Not on this ' + brandName + ' menu: ' + (res.unmatched.join(', ') || askInput.value.trim()) + '. Try item names ' + menuHint + ', e.g. "' + o.example + '".');
+				return;
+			}
+			var lines = res.matched.map(function (m) { return { item: m.item, addons: m.addons, qty: m.qty }; });
+			var open = needs.some(function (n) { return n && n.side + n.drink > 0; }) || res.choices.length > 0 || res.invalid.length > 0;
+			var changed = res.matched.some(function (m) { return m.ignored.length; });
+			if (lines.length) {
+				var t = computeTotals(lines);
+				var sum = document.createElement('p');
+				sum.className = 'ffnc-ask-total';
+				sum.innerHTML = (open || res.unmatched.length ? 'Partial total: ' : (changed ? 'Standard recipe total: ' : '')) +
+					'<strong>' + fmt(t.calories) + ' calories</strong> \u00b7 ' + fmt(t.protein) + 'g protein \u00b7 ' +
+					fmt(t.carbs) + 'g carbs \u00b7 ' + fmt(t.fat) + 'g fat \u00b7 ' + fmt(t.sodium) + 'mg sodium' +
+					(hasUnavailableValues(lines) ? ' <span class="ffnc-ask-min">(some values not published, totals are a minimum)</span>' : '');
+				askResult.appendChild(sum);
+				var ul = document.createElement('ul');
+				ul.className = 'ffnc-paste-list';
+				res.matched.forEach(function (m, i) {
+					var li = document.createElement('li');
+					li.textContent = (m.qty > 1 ? m.qty + ' \u00d7 ' : '') + m.item.name + (m.addons.length ? ' (' + m.addons.map(function (a) { return a.name; }).join(', ') + ')' : '') +
+						': ' + fmt(lineTotals(lines[i]).calories) + ' cal';
+					var notes = [];
+					if (m.ignored.length) { notes.push('Not applied: ' + m.ignored.join(', ') + '.'); }
+					if (m.capped) { notes.push('Limited to ' + MAX_QTY + ', the most one line can hold.'); }
+					if (notes.length) {
+						var n = document.createElement('span');
+						n.className = 'ffnc-ask-note';
+						n.textContent = ' ' + notes.join(' ');
+						li.appendChild(n);
+					}
+					ul.appendChild(li);
+				});
+				askResult.appendChild(ul);
+				var how = addonSources(lines);
+				if (how) { para('ffnc-paste-miss', how); }
+			}
+
+			res.matched.forEach(function (m, i) {
+				var need = needs[i];
+				if (!need || need.side + need.drink === 0) { return; }
+				var many = (m.qty > 1 ? m.qty + ' \u00d7 ' : '') + m.item.name;
+				var base = lineTotals(lines[i]).calories;
+				var opts = mealOptions(m.item, data, m.meal.size);
+				var ask = {};
+				['side', 'drink'].forEach(function (role) {
+					var pending = Math.min(need[role], asked[role]);
+					asked[role] -= pending;
+					ask[role] = need[role] - pending;
+				});
+				var skip = function (role) { m.meal[role] = num(m.meal[role]) + ask[role]; };
+				if (!opts.length) {
+					if (ask.side + ask.drink === 0) { return; }
+					choices(m.item.name + ' meal: still missing ' + missingParts(ask) + '. Add what you ordered ' + menuHint + '.', [
+						askButton('Leave it out', function () { skip('side'); skip('drink'); again(); })
+					]);
+					return;
+				}
+				if (ask.side === m.qty && ask.drink === m.qty) {
+					choices('Which meal? Only the ' + m.item.name + ' is counted so far.', opts.map(function (o) {
+						var cal = o.items.reduce(function (c, it) { return c + num(it.calories) * m.qty; }, base);
+						return askButton('With ' + o.label + ': ' + fmt(cal) + ' cal', function () {
+							m.meal = null;
+							o.items.forEach(function (it) { pushItem(it, m.qty, [], [], true); });
+							again();
+						});
+					}).concat([askButton('Just ' + many + ': ' + fmt(base) + ' cal', function () { m.meal = null; again(); })]));
+					return;
+				}
+				// Part of the meal was typed: ask only for the rest.
+				['side', 'drink'].forEach(function (role) {
+					var n = ask[role];
+					if (!n) { return; }
+					var items = [];
+					opts.forEach(function (o) {
+						o.items.forEach(function (it) { if (items.indexOf(it) < 0 && mealRole(it, data) === role) { items.push(it); } });
+					});
+					choices(m.item.name + ' meal: which ' + role + '? ' + n + ' still missing.', items.map(function (it) {
+						return askButton((n > 1 ? n + ' \u00d7 ' : '') + it.name + ': +' + fmt(num(it.calories) * n) + ' cal', function () {
+							skip(role);
+							pushItem(it, n, [], [], true);
+							again();
+						});
+					}).concat([askButton(role === 'side' ? 'No side' : 'Water, a zero-calorie drink or no drink', function () { skip(role); again(); })]));
+				});
+			});
+			res.choices.forEach(function (c) {
+				choices('You typed ' + c.typed + ' \u00d7 ' + c.item.name + '. Menu items are counted whole. How many?', c.options.map(function (n) {
+					return askButton(n + ' \u00d7 ' + c.item.name + ': ' + fmt(lineTotals({ item: c.item, addons: c.addons, qty: n }).calories) + ' cal', function () {
+						res.choices.splice(res.choices.indexOf(c), 1);
+						pushItem(c.item, n, c.addons, c.ignored);
+						again();
+					});
+				}));
+			});
+			if (res.zero.length) {
+				para('ffnc-paste-miss', 'Not added (quantity 0): ' + res.zero.map(function (z) { return z.item.name; }).join(', ') + '.');
+			}
+			if (res.invalid.length) {
+				para('ffnc-ask-question', 'Invalid quantity, not added: ' + res.invalid.join(', ') + '. Type 1 or more.');
+			}
+			if (res.unmatched.length) {
+				para('ffnc-paste-miss', 'Not counted (not found on this menu): ' + res.unmatched.join(', ') + '.');
+			}
+			res.suggestions.forEach(function (s) {
+				choices('For "' + s.line + '", this menu has:', s.items.map(function (it) {
+					return askButton((s.qty > 1 ? s.qty + ' \u00d7 ' : '') + it.name + ': ' + fmt(num(it.calories) * s.qty) + ' cal', function () {
+						res.suggestions.splice(res.suggestions.indexOf(s), 1);
+						res.unmatched.splice(res.unmatched.indexOf(s.line), 1);
+						pushItem(it, s.qty);
+						again();
+					});
+				}));
+			});
+			if (!lines.length) { return; }
+			var add = document.createElement('button');
+			add.type = 'button';
+			add.className = 'ffnc-btn ffnc-share ffnc-ask-add';
+			add.textContent = open || res.unmatched.length ? 'Add the counted items to my order' : o.addLabel;
+			add.addEventListener('click', function () { finish(res); });
+			askResult.appendChild(add);
+		}
+		o.button.addEventListener('click', runAsk);
+		askInput.addEventListener('keydown', function (ev) {
+			if (ev.key === 'Enter' && !ev.shiftKey && !ev.defaultPrevented) { ev.preventDefault(); runAsk(); }
 		});
 	}
 
@@ -1469,190 +1691,20 @@
 				window.prompt('Copy this link:', url);
 			}
 		});
-		function runAsk() {
-			askResult.innerHTML = '';
-			if (!askInput.value.trim()) { return; }
-			showAsk(parseQuestion(askInput.value, data));
-		}
-		function askButton(text, onClick) {
-			var b = document.createElement('button');
-			b.type = 'button';
-			b.className = 'ffnc-btn ffnc-share ffnc-ask-choice';
-			b.textContent = text;
-			b.addEventListener('click', onClick);
-			return b;
-		}
-		/** Show what was read, what still needs a choice and what was not counted. */
-		function showAsk(res) {
-			askResult.innerHTML = '';
-			function para(cls, text) {
-				var p = document.createElement('p');
-				p.className = cls;
-				p.textContent = text;
-				askResult.appendChild(p);
-				return p;
-			}
-			function choices(title, buttons) {
-				var box = document.createElement('div');
-				box.className = 'ffnc-ask-choices';
-				box.setAttribute('role', 'group');
-				box.setAttribute('aria-label', title);
-				var t = document.createElement('p');
-				t.className = 'ffnc-ask-question';
-				t.textContent = title;
-				box.appendChild(t);
-				buttons.forEach(function (b) { box.appendChild(b); });
-				askResult.appendChild(box);
-			}
-			function again() {
-				showAsk(res);
-				var next = askResult.querySelector('.ffnc-ask-choice, .ffnc-ask-add');
-				if (next) { next.focus({ preventScroll: true }); }
-			}
-			function pushItem(item, qty, addons, ignored, forMeal) {
-				res.matched.push({ forMeal: !!forMeal, item: item, qty: qty, addons: addons || [], line: item.name, score: 1, ignored: ignored || [], meal: null, capped: false });
-			}
-
-			// A typed meal is complete only with a side and a drink for each one.
-			var needs = mealNeeds(res.matched, data);
-			// "fries" without a size is asked for below, so do not ask for that side twice.
-			var asked = { side: 0, drink: 0 };
-			res.suggestions.forEach(function (s) {
-				var role = mealRole(s.items[0], data);
-				if (role) { asked[role] += s.qty; }
-			});
-
-			if (!res.matched.length && !res.choices.length && !res.zero.length && !res.invalid.length && !res.suggestions.length) {
-				para('ffnc-ask-none', 'Not on this ' + brandName + ' menu: ' + (res.unmatched.join(', ') || askInput.value.trim()) + '. Try item names from the menu below, e.g. "' + exampleOrder + '".');
-				return;
-			}
-			var lines = res.matched.map(function (m) { return { item: m.item, addons: m.addons, qty: m.qty }; });
-			var open = needs.some(function (n) { return n && n.side + n.drink > 0; }) || res.choices.length > 0 || res.invalid.length > 0;
-			var changed = res.matched.some(function (m) { return m.ignored.length; });
-			if (lines.length) {
-				var t = computeTotals(lines);
-				var sum = document.createElement('p');
-				sum.className = 'ffnc-ask-total';
-				sum.innerHTML = (open || res.unmatched.length ? 'Partial total: ' : (changed ? 'Standard recipe total: ' : '')) +
-					'<strong>' + fmt(t.calories) + ' calories</strong> \u00b7 ' + fmt(t.protein) + 'g protein \u00b7 ' +
-					fmt(t.carbs) + 'g carbs \u00b7 ' + fmt(t.fat) + 'g fat \u00b7 ' + fmt(t.sodium) + 'mg sodium' +
-					(hasUnavailableValues(lines) ? ' <span class="ffnc-ask-min">(some values not published, totals are a minimum)</span>' : '');
-				askResult.appendChild(sum);
-				var ul = document.createElement('ul');
-				ul.className = 'ffnc-paste-list';
-				res.matched.forEach(function (m, i) {
-					var li = document.createElement('li');
-					li.textContent = (m.qty > 1 ? m.qty + ' \u00d7 ' : '') + m.item.name + (m.addons.length ? ' (' + m.addons.map(function (a) { return a.name; }).join(', ') + ')' : '') +
-						': ' + fmt(lineTotals(lines[i]).calories) + ' cal';
-					var notes = [];
-					if (m.ignored.length) { notes.push('Not applied: ' + m.ignored.join(', ') + '.'); }
-					if (m.capped) { notes.push('Limited to ' + MAX_QTY + ', the most one line can hold.'); }
-					if (notes.length) {
-						var n = document.createElement('span');
-						n.className = 'ffnc-ask-note';
-						n.textContent = ' ' + notes.join(' ');
-						li.appendChild(n);
-					}
-					ul.appendChild(li);
-				});
-				askResult.appendChild(ul);
-				var how = addonSources(lines);
-				if (how) { para('ffnc-paste-miss', how); }
-			}
-
-			res.matched.forEach(function (m, i) {
-				var need = needs[i];
-				if (!need || need.side + need.drink === 0) { return; }
-				var many = (m.qty > 1 ? m.qty + ' \u00d7 ' : '') + m.item.name;
-				var base = lineTotals(lines[i]).calories;
-				var opts = mealOptions(m.item, data, m.meal.size);
-				var ask = {};
-				['side', 'drink'].forEach(function (role) {
-					var pending = Math.min(need[role], asked[role]);
-					asked[role] -= pending;
-					ask[role] = need[role] - pending;
-				});
-				var skip = function (role) { m.meal[role] = num(m.meal[role]) + ask[role]; };
-				if (!opts.length) {
-					if (ask.side + ask.drink === 0) { return; }
-					choices(m.item.name + ' meal: still missing ' + missingParts(ask) + '. Add what you ordered from the menu below.', [
-						askButton('Leave it out', function () { skip('side'); skip('drink'); again(); })
-					]);
-					return;
-				}
-				if (ask.side === m.qty && ask.drink === m.qty) {
-					choices('Which meal? Only the ' + m.item.name + ' is counted so far.', opts.map(function (o) {
-						var cal = o.items.reduce(function (c, it) { return c + num(it.calories) * m.qty; }, base);
-						return askButton('With ' + o.label + ': ' + fmt(cal) + ' cal', function () {
-							m.meal = null;
-							o.items.forEach(function (it) { pushItem(it, m.qty, [], [], true); });
-							again();
-						});
-					}).concat([askButton('Just ' + many + ': ' + fmt(base) + ' cal', function () { m.meal = null; again(); })]));
-					return;
-				}
-				// Part of the meal was typed: ask only for the rest.
-				['side', 'drink'].forEach(function (role) {
-					var n = ask[role];
-					if (!n) { return; }
-					var items = [];
-					opts.forEach(function (o) {
-						o.items.forEach(function (it) { if (items.indexOf(it) < 0 && mealRole(it, data) === role) { items.push(it); } });
-					});
-					choices(m.item.name + ' meal: which ' + role + '? ' + n + ' still missing.', items.map(function (it) {
-						return askButton((n > 1 ? n + ' \u00d7 ' : '') + it.name + ': +' + fmt(num(it.calories) * n) + ' cal', function () {
-							skip(role);
-							pushItem(it, n, [], [], true);
-							again();
-						});
-					}).concat([askButton(role === 'side' ? 'No side' : 'Water, a zero-calorie drink or no drink', function () { skip(role); again(); })]));
-				});
-			});
-			res.choices.forEach(function (c) {
-				choices('You typed ' + c.typed + ' \u00d7 ' + c.item.name + '. Menu items are counted whole. How many?', c.options.map(function (n) {
-					return askButton(n + ' \u00d7 ' + c.item.name + ': ' + fmt(lineTotals({ item: c.item, addons: c.addons, qty: n }).calories) + ' cal', function () {
-						res.choices.splice(res.choices.indexOf(c), 1);
-						pushItem(c.item, n, c.addons, c.ignored);
-						again();
-					});
-				}));
-			});
-			if (res.zero.length) {
-				para('ffnc-paste-miss', 'Not added (quantity 0): ' + res.zero.map(function (z) { return z.item.name; }).join(', ') + '.');
-			}
-			if (res.invalid.length) {
-				para('ffnc-ask-question', 'Invalid quantity, not added: ' + res.invalid.join(', ') + '. Type 1 or more.');
-			}
-			if (res.unmatched.length) {
-				para('ffnc-paste-miss', 'Not counted (not found on this menu): ' + res.unmatched.join(', ') + '.');
-			}
-			res.suggestions.forEach(function (s) {
-				choices('For "' + s.line + '", this menu has:', s.items.map(function (it) {
-					return askButton((s.qty > 1 ? s.qty + ' \u00d7 ' : '') + it.name + ': ' + fmt(num(it.calories) * s.qty) + ' cal', function () {
-						res.suggestions.splice(res.suggestions.indexOf(s), 1);
-						res.unmatched.splice(res.unmatched.indexOf(s.line), 1);
-						pushItem(it, s.qty);
-						again();
-					});
-				}));
-			});
-			if (!lines.length) { return; }
-			var add = document.createElement('button');
-			add.type = 'button';
-			add.className = 'ffnc-btn ffnc-share ffnc-ask-add';
-			add.textContent = open || res.unmatched.length ? 'Add the counted items to my order' : 'Add to my order (change sizes, remove cheese)';
-			add.addEventListener('click', function () {
-				res.matched.forEach(function (m) { addLine(m.item, m.addons, m.qty); });
+		askPanel({
+			data: data,
+			brandName: brandName,
+			example: exampleOrder,
+			input: askInput,
+			result: askResult,
+			button: askBox.querySelector('.ffnc-ask-go'),
+			addLabel: 'Add to my order (change sizes, remove cheese)',
+			menuHint: 'from the menu below',
+			onAdd: function (matched) {
+				matched.forEach(function (m) { addLine(m.item, m.addons, m.qty); });
 				renderOrder();
-				askResult.innerHTML = '';
-				askInput.value = '';
-				announce('Added ' + res.matched.length + ' item(s). Order total ' + fmt(computeTotals(state.order).calories) + ' calories.');
-			});
-			askResult.appendChild(add);
-		}
-		askBox.querySelector('.ffnc-ask-go').addEventListener('click', runAsk);
-		askInput.addEventListener('keydown', function (ev) {
-			if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); runAsk(); }
+				announce('Added ' + matched.length + ' item(s). Order total ' + fmt(computeTotals(state.order).calories) + ' calories.');
+			}
 		});
 
 		function addLine(item, addons, qty) {

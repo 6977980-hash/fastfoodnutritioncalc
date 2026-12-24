@@ -32,7 +32,7 @@ function ffnc_page_catalog() {
 	if ( null === $cat ) {
 		$path = FFNC_DIR . '/inc/page-catalog.json';
 		$cat  = is_readable( $path ) ? json_decode( (string) file_get_contents( $path ), true ) : array(); // phpcs:ignore
-		$cat  = wp_parse_args( is_array( $cat ) ? $cat : array(), array( 'meals' => array(), 'meal_sets' => array(), 'comparisons' => array(), 'vegetarian' => array(), 'vegetarian_notes' => array(), 'meal_copy' => array() ) );
+		$cat  = wp_parse_args( is_array( $cat ) ? $cat : array(), array( 'meals' => array(), 'meal_sets' => array(), 'comparisons' => array(), 'vegetarian' => array(), 'vegetarian_notes' => array(), 'meal_copy' => array(), 'popular' => array() ) );
 	}
 	return $cat;
 }
