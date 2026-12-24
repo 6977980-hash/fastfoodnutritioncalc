@@ -400,6 +400,11 @@ test('page-catalog.json (meal, comparison and vegetarian pages) only uses real i
 	for (const [brand, list] of Object.entries(cat.vegetarian)) {
 		for (const id of list) { assert.ok(has(brand, id), 'vegetarian ' + brand + ':' + id); }
 	}
+	for (const b of brands) {
+		const list = cat.popular[b.slug] || [];
+		assert.ok(list.length >= 6 && list.length <= 8 && new Set(list).size === list.length, 'popular items for ' + b.slug);
+		for (const id of list) { assert.ok(has(b.slug, id), 'popular ' + b.slug + ':' + id); }
+	}
 });
 
 test('No Cheese on a McDonald\'s Cheeseburger equals the official Hamburger', () => {

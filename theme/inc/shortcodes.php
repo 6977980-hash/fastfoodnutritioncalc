@@ -19,6 +19,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 global $ffnc_faq_collector;
 $ffnc_faq_collector = array();
 
+/**
+ * A brand's standard meals from inc/page-catalog.json, in the shape the
+ * calculator engine reads as `data.meals`. Empty when the brand has none.
+ *
+ * @param string $slug Brand slug.
+ * @return array
+ */
+function ffnc_brand_meals( $slug ) {
+	$catalog = function_exists( 'ffnc_page_catalog' ) ? ffnc_page_catalog() : array();
+	if ( empty( $catalog['meal_sets'][ $slug ] ) ) {
+		return array();
+	}
+	return array(
+		'mains' => array_values( wp_list_pluck( wp_list_filter( $catalog['meals'], array( 'brand' => $slug ) ), 'main' ) ),
+		'sets'  => $catalog['meal_sets'][ $slug ],
+	);
+}
+
 /* -------------------------------------------------------------------------
  * [ff_calculator]
  * ---------------------------------------------------------------------- */
@@ -37,12 +55,9 @@ function ffnc_shortcode_calculator( $atts ) {
 	$abbr       = ffnc_get_brand_abbr( $brand );
 	$data       = ffnc_get_brand_data( $slug );
 	// Standard meals, so a typed "Big Mac meal" can offer its real sides and drinks.
-	$catalog    = $data && function_exists( 'ffnc_page_catalog' ) ? ffnc_page_catalog() : array();
-	if ( ! empty( $catalog['meal_sets'][ $slug ] ) ) {
-		$data['meals'] = array(
-			'mains' => array_values( wp_list_pluck( wp_list_filter( $catalog['meals'], array( 'brand' => $slug ) ), 'main' ) ),
-			'sets'  => $catalog['meal_sets'][ $slug ],
-		);
+	$meals      = $data ? ffnc_brand_meals( $slug ) : array();
+	if ( $meals ) {
+		$data['meals'] = $meals;
 	}
 	$hub_url    = ffnc_page_url( 'calculators' ) ? ffnc_page_url( 'calculators' ) : home_url( '/' );
 

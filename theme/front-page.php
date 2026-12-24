@@ -17,14 +17,20 @@ $hub_url    = ffnc_page_url( 'calculators' ) ? ffnc_page_url( 'calculators' ) : 
 $reviewed   = ffnc_get_recently_reviewed();
 ?>
 
-<section class="ffnc-hero">
+<section class="ffnc-hero ffnc-hero-tool">
 	<div class="ffnc-container ffnc-hero-inner">
 		<h1><?php esc_html_e( 'Fast Food Nutrition Calculators for Your Favorite Restaurant Menus', 'ffnc' ); ?></h1>
 		<p class="ffnc-hero-sub">
-			<?php echo esc_html( sprintf( /* translators: 1 brands 2 items */ __( 'Build your order from %1$d U.S. fast food chains and see calories, protein, carbs, fat and sodium add up as you go — %2$d menu items and sizes, free, independent, with the data source shown on every calculator.', 'ffnc' ), $live_count, $item_count ) ); ?>
+			<?php echo esc_html( sprintf( /* translators: %d brands */ __( 'Build your order from %d U.S. fast food chains and see calories, protein, carbs, fat and sodium add up as you go.', 'ffnc' ), $live_count ) ); ?>
+		</p>
+	</div>
+	<div class="ffnc-container">
+		<?php ffnc_home_tool(); ?>
+		<p class="ffnc-hero-foot">
+			<?php echo esc_html( sprintf( /* translators: %s items */ __( '%s menu items and sizes. Free, independent, with the data source shown on every calculator.', 'ffnc' ), number_format_i18n( $item_count ) ) ); ?>
 		</p>
 		<div class="ffnc-hero-ctas">
-			<a class="ffnc-btn ffnc-btn-primary" href="<?php echo esc_url( $hub_url ); ?>"><?php esc_html_e( 'Start Calculating', 'ffnc' ); ?></a>
+			<a class="ffnc-btn ffnc-btn-primary" href="<?php echo esc_url( $hub_url ); ?>"><?php esc_html_e( 'All Restaurant Calculators', 'ffnc' ); ?></a>
 			<a class="ffnc-btn ffnc-btn-ghost" href="#ffnc-how-it-works"><?php esc_html_e( 'How It Works', 'ffnc' ); ?></a>
 		</div>
 	</div>

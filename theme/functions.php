@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Block direct access.
 }
 
-define( 'FFNC_VERSION', '1.16.2' );
+define( 'FFNC_VERSION', '1.17.0' );
 define( 'FFNC_DIR', get_template_directory() );
 define( 'FFNC_URI', get_template_directory_uri() );
 
@@ -64,6 +64,7 @@ require FFNC_DIR . '/inc/setup.php';
 require FFNC_DIR . '/inc/content-updates.php';
 require FFNC_DIR . '/inc/tools.php';
 require FFNC_DIR . '/inc/item-pages.php';
+require FFNC_DIR . '/inc/home-tool.php';
 require FFNC_DIR . '/inc/guides.php';
 require FFNC_DIR . '/inc/brand-pages.php';
 require FFNC_DIR . '/inc/search-updates.php';
