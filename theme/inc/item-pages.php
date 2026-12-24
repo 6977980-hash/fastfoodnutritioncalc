@@ -1651,7 +1651,7 @@ add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 add_action( 'init', function () {
 	if ( get_option( 'ffnc_sitemap_version' ) !== FFNC_VERSION ) {
 		update_option( 'ffnc_sitemap_version', FFNC_VERSION, false );
-		do_action( 'rank_math/sitemap/invalidate_cache' );
+		ffnc_clear_sitemap_cache();
 	}
 }, 99 );
 

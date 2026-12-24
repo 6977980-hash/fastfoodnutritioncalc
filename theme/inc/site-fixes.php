@@ -38,7 +38,21 @@ function ffnc_google_analytics() {
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', '<?php echo esc_js( FFNC_GA4_ID ); ?>');
+  // Order and day links keep the visitor's items in the URL (?o=, ?d=, ?t=,
+  // ?deal=). Those stay out of Analytics; campaign tags (utm_*) are kept.
+  function ffncCleanUrl(u) {
+    try {
+      var x = new URL(u);
+      if (x.host === location.host) {
+        ['o', 'd', 't', 'deal'].forEach(function (k) { x.searchParams.delete(k); });
+      }
+      return x.href;
+    } catch (e) { return u; }
+  }
+  gtag('config', '<?php echo esc_js( FFNC_GA4_ID ); ?>', {
+    page_location: ffncCleanUrl(location.href),
+    page_referrer: ffncCleanUrl(document.referrer)
+  });
 </script>
 	<?php
 }

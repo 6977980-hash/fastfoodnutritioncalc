@@ -140,7 +140,9 @@
 		var parts = [];
 		MEALS.forEach(function (m) {
 			(day[m[0]] || []).forEach(function (l) {
-				parts.push(m[0] + '.' + l.brand.slug + '.' + l.item.id + (l.qty > 1 ? '*' + l.qty : ''));
+				// Add-ons by position, as in the calculator's own order link.
+				var adds = l.addons.map(function (a) { return '~' + (l.item.addons || []).indexOf(a); }).join('');
+				parts.push(m[0] + '.' + l.brand.slug + '.' + l.item.id + adds + (l.qty > 1 ? '*' + l.qty : ''));
 			});
 		});
 		return parts.join(',');
@@ -148,11 +150,13 @@
 	function decodeDay(str, brands) {
 		var day = { b: [], l: [], d: [], s: [] };
 		String(str || '').split(',').forEach(function (p) {
-			var m = /^([blds])\.([a-z0-9-]+)\.([a-z0-9-]+)(?:\*(\d+))?$/.exec(p);
+			var m = /^([blds])\.([a-z0-9-]+)\.([a-z0-9-]+)((?:~\d+)*)(?:\*(\d+))?$/.exec(p);
 			if (!m) { return; }
 			var brand = findBrand(brands, m[2]);
 			var item = brand && C.itemById(brand, m[3]);
-			if (item) { day[m[1]].push({ brand: brand, item: item, addons: [], qty: C.clampQty(m[4] ? Number(m[4]) : 1) || 1 }); }
+			if (!item) { return; }
+			var adds = m[4].split('~').slice(1).map(function (i) { return (item.addons || [])[Number(i)]; }).filter(Boolean);
+			day[m[1]].push({ brand: brand, item: item, addons: adds, qty: C.clampQty(m[5] ? Number(m[5]) : 1) || 1 });
 		});
 		return day;
 	}
@@ -161,6 +165,7 @@
 		var brands = cfg.brands;
 		var day = { b: [], l: [], d: [], s: [] };
 		var target = 2000;
+		var pasteNote = { meal: '', text: '' };
 		var fromUrl = qs('d');
 		try {
 			if (fromUrl) {
@@ -207,11 +212,11 @@
 				box.innerHTML = '<h3>' + esc(m[1]) + ' <span>' + fmt(mt.calories) + ' cal</span></h3>';
 				var ul = el('ul', 'ffnc-day-lines');
 				lines.forEach(function (l, idx) {
-					var li = el('li', '', esc(l.brand.name) + ': ' + esc(l.item.name) + (l.qty > 1 ? ' × ' + l.qty : '') + ' <span>' + fmt(l.item.calories * l.qty) + ' cal</span> ');
+					var li = el('li', '', esc(l.brand.name) + ': ' + esc(l.item.name) + (l.addons.length ? ' (' + esc(l.addons.map(function (a) { return a.name; }).join(', ')) + ')' : '') + (l.qty > 1 ? ' × ' + l.qty : '') + ' <span>' + fmt(C.computeTotals([l]).calories) + ' cal</span> ');
 					var rm = el('button', 'ffnc-order-remove', '×');
 					rm.type = 'button';
 					rm.setAttribute('aria-label', 'Remove ' + l.item.name);
-					rm.addEventListener('click', function () { lines.splice(idx, 1); update(); });
+					rm.addEventListener('click', function () { lines.splice(idx, 1); pasteNote.text = ''; update(); });
 					li.appendChild(rm);
 					ul.appendChild(li);
 				});
@@ -221,6 +226,11 @@
 					'<label class="screen-reader-text">Item</label><select class="ffnc-day-item"></select>' +
 					'<button type="button" class="ffnc-btn ffnc-btn-solid">Add</button>' +
 					'<details class="ffnc-day-paste"><summary>Paste an order instead</summary><textarea rows="3" placeholder="One item per line"></textarea><button type="button" class="ffnc-btn ffnc-share">Add pasted items</button><p class="ffnc-paste-miss"></p></details>';
+				// The list is redrawn after a paste: keep what was not counted on screen.
+				if (pasteNote.meal === m[0] && pasteNote.text) {
+					add.querySelector('.ffnc-day-paste').open = true;
+					add.querySelector('.ffnc-paste-miss').textContent = pasteNote.text;
+				}
 				var bSel = add.querySelector('.ffnc-day-brand');
 				var iSel = add.querySelector('.ffnc-day-item');
 				var lastBrand = lines.length ? lines[lines.length - 1].brand.slug : brands[0].slug;
@@ -233,18 +243,27 @@
 					var item = C.itemById(brand, iSel.value);
 					if (!item) { return; }
 					var same = null;
-					lines.forEach(function (l) { if (l.brand === brand && l.item === item) { same = l; } });
+					lines.forEach(function (l) { if (l.brand === brand && l.item === item && !l.addons.length) { same = l; } });
 					if (same) { same.qty = C.clampQty(same.qty + 1); } else { lines.push({ brand: brand, item: item, addons: [], qty: 1 }); }
 					update();
 				});
 				add.querySelector('.ffnc-day-paste .ffnc-share').addEventListener('click', function () {
 					var brand = findBrand(brands, bSel.value);
 					var res = C.parseCart(add.querySelector('textarea').value, brand);
-					res.matched.forEach(function (r) { lines.push({ brand: brand, item: r.item, addons: [], qty: r.qty }); });
+					res.matched.forEach(function (r) { lines.push({ brand: brand, item: r.item, addons: r.addons, qty: r.qty }); });
 					var miss = add.querySelector('.ffnc-paste-miss');
-					if (res.unmatched.length || !res.matched.length) {
-						miss.textContent = (res.matched.length ? '' : 'No ' + brand.name + ' items found. ') + (res.unmatched.length ? 'Not found: ' + res.unmatched.join(', ') : '');
-					}
+					var notes = [];
+					if (!res.matched.length) { notes.push('No ' + brand.name + ' items added.'); }
+					if (res.unmatched.length) { notes.push('Not found: ' + res.unmatched.join(', ') + '.'); }
+					res.choices.forEach(function (c) { notes.push('"' + c.line + '" was not added: type a whole number.'); });
+					if (res.zero.length) { notes.push('Quantity 0, not added: ' + res.zero.map(function (z) { return z.item.name; }).join(', ') + '.'); }
+					res.matched.forEach(function (r) {
+						if (r.meal) { notes.push('Only the ' + r.item.name + ' was counted for "' + r.line + '". Add its side and drink too.'); }
+						if (r.ignored.length) { notes.push(r.item.name + ', not applied: ' + r.ignored.join(', ') + '.'); }
+						if (r.capped) { notes.push(r.item.name + ' was limited to ' + C.MAX_QTY + '.'); }
+					});
+					miss.textContent = notes.join(' ');
+					pasteNote = { meal: m[0], text: miss.textContent };
 					if (res.matched.length) { update(); }
 				});
 				box.appendChild(add);

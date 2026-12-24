@@ -36,6 +36,14 @@ function ffnc_shortcode_calculator( $atts ) {
 	$color_dark = ffnc_darken_hex( $color, 0.32 );
 	$abbr       = ffnc_get_brand_abbr( $brand );
 	$data       = ffnc_get_brand_data( $slug );
+	// Standard meals, so a typed "Big Mac meal" can offer its real sides and drinks.
+	$catalog    = $data && function_exists( 'ffnc_page_catalog' ) ? ffnc_page_catalog() : array();
+	if ( ! empty( $catalog['meal_sets'][ $slug ] ) ) {
+		$data['meals'] = array(
+			'mains' => array_values( wp_list_pluck( wp_list_filter( $catalog['meals'], array( 'brand' => $slug ) ), 'main' ) ),
+			'sets'  => $catalog['meal_sets'][ $slug ],
+		);
+	}
 	$hub_url    = ffnc_page_url( 'calculators' ) ? ffnc_page_url( 'calculators' ) : home_url( '/' );
 
 	ob_start();

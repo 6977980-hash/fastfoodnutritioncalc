@@ -1088,6 +1088,12 @@ html[data-ffnc-theme="dark"] .ffnc-reviewed-list time { color: #4ade80; backgrou
 .ffnc-ask-total strong { font-size: 1.15rem; }
 .ffnc-ask-min { font-size: 0.8rem; color: var(--ffnc-muted); }
 .ffnc-ask-result .ffnc-btn { justify-self: start; }
+.ffnc-ask-result p, .ffnc-ask-result ul { margin: 0; }
+.ffnc-ask-note { display: block; font-size: 0.84rem; font-weight: 600; color: var(--ffnc-ink); }
+.ffnc-ask-choices { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; background: var(--ffnc-bg); border-radius: 10px; }
+.ffnc-ask-question { flex: 1 1 100%; font-weight: 700; color: var(--ffnc-ink); }
+.ffnc-ask-choice { white-space: normal; text-align: left; font-size: 0.86rem; min-height: 40px; }
+.ffnc-addon-source { margin: 6px 0 0; font-size: 0.8rem; color: var(--ffnc-muted); }
 .ffnc-size-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 0.86rem; font-weight: 700; color: var(--ffnc-ink); }
 .ffnc-size-select { font: inherit; font-weight: 600; padding: 4px 8px; border: 1px solid var(--ffnc-border); border-radius: 8px; background: var(--ffnc-white); color: var(--ffnc-ink); max-width: 100%; }
 .ffnc-addon-remove { color: var(--ffnc-ink); }

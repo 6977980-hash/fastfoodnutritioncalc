@@ -459,3 +459,138 @@ test('parseQuestion: brand name, piece counts and "a" inside names', () => {
 		['1x Chick-fil-A Nuggets (12 ct)', '1x Waffle Potato Fries (Large)', '1x Chick-fil-A Chicken Sandwich']);
 	assert.deepEqual(show(calc.parseQuestion('kfc 8 piece tenders', kfc)), ['8x Original Recipe Tender (1 piece)']);
 });
+
+/* --- Typed orders: nothing typed is dropped in silence (24 Dec 2026) --- */
+const mdMenu = () => {
+	const data = JSON.parse(JSON.stringify(brands.find(b => b.slug === 'mcdonalds').data));
+	const cat = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'inc', 'page-catalog.json'), 'utf8'));
+	data.meals = { mains: cat.meals.filter(m => m.brand === 'mcdonalds').map(m => m.main), sets: cat.meal_sets.mcdonalds };
+	return data;
+};
+const ask = (q, data) => {
+	const r = calc.parseQuestion(q, data);
+	return {
+		items: r.matched.map(m => m.qty + 'x ' + m.item.name + (m.addons.length ? ' [' + m.addons.map(a => a.name).join(', ') + ']' : '')),
+		ignored: r.matched.flatMap(m => m.ignored),
+		meal: r.matched.some(m => m.meal),
+		cal: calc.computeTotals(r.matched).calories,
+		raw: r,
+	};
+};
+
+test('typed order: "no cheese" uses the menu\'s own No Cheese add-on', () => {
+	const md = mdMenu();
+	for (const q of ['Big Mac without cheese', 'big mac no cheese', 'Big Mac, no cheese', 'no cheese big mac', 'big mac (no cheese)', 'big mac w/o cheese', 'Big Mac\nNo Cheese']) {
+		const a = ask(q, md);
+		assert.deepEqual([a.items, a.ignored, a.cal], [['1x Big Mac [No Cheese]'], [], 530], q);
+	}
+	assert.equal(ask('2 cheeseburgers without cheese', md).cal, 500);
+	assert.deepEqual(ask('quarter pounder with cheese', md).items, ['1x Quarter Pounder with Cheese']);
+	assert.deepEqual(ask('big mac no onions and pickles', md).items, ['1x Big Mac [No Onions, No Pickles]']);
+});
+
+test('typed order: a change or word that cannot be applied is reported', () => {
+	const md = mdMenu();
+	assert.deepEqual(ask('big mac hold the sauce', md).ignored, ['hold the sauce']);
+	assert.deepEqual(ask('cheeseburger no bun', md).ignored, ['no bun']);
+	assert.deepEqual(ask('big mac with bacon', md).ignored, ['with bacon']);
+	const cfa = brands.find(b => b.slug === 'chick-fil-a').data;
+	assert.deepEqual(ask('cobb salad no dressing', cfa).items, []);
+});
+
+test('typed order: "meal" is flagged and offers the published meal sets', () => {
+	const md = mdMenu();
+	const a = ask('Big Mac meal', md);
+	assert.deepEqual([a.items, a.meal, a.cal], [['1x Big Mac'], true, 580]);
+	const bigMac = a.raw.matched[0].item;
+	const opts = calc.mealOptions(bigMac, md, '');
+	assert.equal(opts[0].items.reduce((c, i) => c + i.calories, bigMac.calories), 1170);
+	assert.match(calc.mealOptions(bigMac, md, 'large')[0].label, /^large fries/);
+	assert.deepEqual(calc.mealOptions({ id: 'apple-pie' }, md, ''), []);
+	// Sides the visitor typed are counted instead of offering a set.
+	const b = ask('big mac meal with large fries and a medium coke', md);
+	assert.deepEqual(b.items, ['1x Big Mac', '1x French Fries (Large)', '1x Coca-Cola (Medium)']);
+	assert.equal(calc.mealListed(bigMac, md, b.raw.matched.map(m => m.item)), true);
+	assert.equal(calc.mealListed(bigMac, md, [bigMac]), false);
+	assert.deepEqual(ask('2 large big mac meals and a hot fudge sundae', md).items, ['2x Big Mac', '1x Hot Fudge Sundae']);
+	// Names that contain the word are not meals to build.
+	const sub = brands.find(b => b.slug === 'subway').data;
+	assert.equal(ask('cold cut combo', sub).meal, false);
+});
+
+test('typed order: a different product is never swapped in', () => {
+	const md = mdMenu();
+	for (const q of ['diet coke', 'coke zero', 'decaf big mac', 'spicy big mac', 'vegan burger', 'large coke']) {
+		assert.deepEqual(ask(q, md).items, [], q);
+	}
+	assert.deepEqual(calc.parseQuestion('large coke', md).suggestions[0].items.map(i => i.id).sort(), ['coke-medium', 'coke-small']);
+	assert.equal(calc.parseQuestion('diet coke', md).suggestions.length, 0);
+	assert.equal(calc.parseQuestion('12 nuggets', md).suggestions[0].items.length, 5);
+	const cfa = brands.find(b => b.slug === 'chick-fil-a').data;
+	assert.deepEqual(ask('diet lemonade', cfa).items, ['1x Chick-fil-A Diet Lemonade']);
+	const kfc = brands.find(b => b.slug === 'kfc').data;
+	assert.deepEqual(ask('3 piece original recipe meal', kfc).items, []);
+});
+
+test('typed order: zero, fractions and large quantities', () => {
+	const md = mdMenu();
+	for (const q of ['0 cheeseburgers', 'zero cheeseburgers', 'no cheeseburgers']) {
+		const r = calc.parseQuestion(q, md);
+		assert.deepEqual([r.matched.length, r.zero.map(z => z.item.id)], [0, ['cheeseburger']], q);
+	}
+	const c = calc.parseQuestion('1.5 cheeseburgers', md);
+	assert.deepEqual([c.matched.length, c.choices[0].options], [0, [1, 2]]);
+	assert.deepEqual(calc.parseQuestion('half a cheeseburger', md).choices[0].options, [1]);
+	assert.deepEqual(calc.parseQuestion('2 1/2 cheeseburgers', md).choices[0].options, [2, 3]);
+	for (const q of ['99 cheeseburgers', '100 cheeseburgers', '1,000 cheeseburgers']) {
+		const m = calc.parseQuestion(q, md).matched[0];
+		assert.deepEqual([m.qty, m.capped], [20, true], q);
+	}
+	assert.equal(calc.parseQuestion('20 cheeseburgers', md).matched[0].capped, false);
+	assert.deepEqual(ask('10 nuggets x2', md).items, ['2x Chicken McNuggets (10 pc)']);
+	assert.deepEqual(ask('2 10 piece nuggets', md).items, ['2x Chicken McNuggets (10 pc)']);
+});
+
+test('typed order: every item name, with and without a quantity, is read as itself', () => {
+	for (const b of brands) {
+		for (const item of items(b.data)) {
+			if (/\+/.test(item.name)) { continue; } // "+" joins two items in a typed order.
+			for (const q of [1, 3]) {
+				const r = calc.parseQuestion((q > 1 ? q + ' ' : '') + item.name.toLowerCase(), b.data);
+				const got = r.matched.map(m => m.qty + ' ' + m.item.name + m.ignored.join() + m.addons.length + !!m.meal);
+				assert.deepEqual([got, r.unmatched], [[q + ' ' + item.name + '0false'], []], b.slug + ': ' + item.name);
+			}
+		}
+	}
+});
+
+test('McDonald\'s "No Cheese" takes off every published value of the cheese', () => {
+	const md = brands.find(b => b.slug === 'mcdonalds').data;
+	const by = id => items(md).find(i => i.id === id);
+	const KEYS = [...N, 'sat_fat', 'sugar'];
+	let n = 0;
+	for (const item of items(md)) {
+		for (const a of (item.addons || []).filter(x => /^No Cheese/.test(x.name))) {
+			n++;
+			const slices = /2 slices/.test(a.name) ? 2 : 1;
+			for (const k of KEYS) { assert.equal(a[k], -slices * (by('cheeseburger')[k] - by('hamburger')[k]), item.id + ' ' + k); }
+		}
+	}
+	assert.equal(n, 8);
+	const bigMac = by('big-mac');
+	const line = [{ item: bigMac, addons: [bigMac.addons.find(a => a.name === 'No Cheese')], qty: 1 }];
+	assert.deepEqual([calc.computeTotals(line).calories, calc.extraTotals(line).sat_fat.total], [530, 8.5]);
+});
+
+test('item-dates.json is up to date (run node scripts/build-item-dates.js)', () => {
+	const { build, itemHash, OUT } = require('../../scripts/build-item-dates.js');
+	const stored = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+	assert.deepEqual(build(stored, 'CHANGED'), stored);
+	// Only a changed value gives a new date.
+	const old = JSON.parse(JSON.stringify(stored));
+	old.mcdonalds['big-mac'] = '00000000 2026-01-01';
+	const next = build(old, '2027-01-01');
+	assert.match(next.mcdonalds['big-mac'], / 2027-01-01$/);
+	assert.equal(next.mcdonalds.cheeseburger, stored.mcdonalds.cheeseburger);
+	assert.equal(itemHash({ calories: 1, name: 'a' }), itemHash({ calories: 1, name: 'b' }));
+});
