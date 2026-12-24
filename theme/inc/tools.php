@@ -140,7 +140,7 @@ function ffnc_tools_payload() {
 		foreach ( $data['categories'] as $cat ) {
 			$items = array();
 			foreach ( $cat['items'] as $item ) {
-				$items[] = array(
+				$row = array(
 					'id'       => $item['id'],
 					'name'     => $item['name'],
 					'calories' => ffnc_num( $item, 'calories' ),
@@ -149,6 +149,14 @@ function ffnc_tools_payload() {
 					'fat'      => ffnc_num( $item, 'fat' ),
 					'sodium'   => ffnc_num( $item, 'sodium' ),
 				);
+				// Items sold with a worked-out "No Cheese" / "No Bun": the day planner's pasted orders use it.
+				$addons = isset( $item['addons'] ) ? $item['addons'] : array();
+				if ( array_filter( wp_list_pluck( $addons, 'remove' ) ) ) {
+					$row['addons'] = array_map( function ( $a ) {
+						return array_intersect_key( $a, array_flip( array( 'name', 'calories', 'protein', 'carbs', 'fat', 'sodium', 'remove' ) ) );
+					}, $addons );
+				}
+				$items[] = $row;
 			}
 			$cats[] = array( 'id' => $cat['id'], 'name' => $cat['name'], 'items' => $items );
 		}

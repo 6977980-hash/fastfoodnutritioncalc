@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Block direct access.
 }
 
-define( 'FFNC_VERSION', '1.15.0' );
+define( 'FFNC_VERSION', '1.16.0' );
 define( 'FFNC_DIR', get_template_directory() );
 define( 'FFNC_URI', get_template_directory_uri() );
 
@@ -67,6 +67,7 @@ require FFNC_DIR . '/inc/item-pages.php';
 require FFNC_DIR . '/inc/guides.php';
 require FFNC_DIR . '/inc/brand-pages.php';
 require FFNC_DIR . '/inc/search-updates.php';
+require FFNC_DIR . '/inc/update-dates.php';
 
 /**
  * Register the two widget areas used in the footer.

@@ -298,9 +298,7 @@ function ffnc_cu_run( $save = false ) {
 	}
 	if ( $save ) {
 		do_action( 'litespeed_purge_all' ); // LiteSpeed Cache, if active.
-		if ( function_exists( 'rank_math' ) ) {
-			do_action( 'rank_math/sitemap/invalidate_cache' );
-		}
+		ffnc_clear_sitemap_cache();
 	}
 	return $report;
 }

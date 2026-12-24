@@ -35,6 +35,10 @@
       {
         "date": "2026-12-06",
         "change": "Fountain drinks re-checked against mcdonalds.com product pages (standard fill with ice): Coca-Cola (Small) 150 -> 200 calories, Sprite (Small) 140 -> 190, Sweet Tea (Small) 100 -> 170 and Sweet Tea (Medium) 130 -> 200, with matching carbs, sugar and sodium. The Medium sweet tea change on October 11 was wrong and is reversed here."
+      },
+      {
+        "date": "2026-12-24",
+        "change": "Corrected the \"No Cheese\" option on 8 burgers: it now also takes off the cheese's saturated fat (2.5g a slice) and sugar (1g a slice). Item values unchanged."
       }
     ]
   },
@@ -74,6 +78,8 @@
               "carbs": -1,
               "fat": -4,
               "sodium": -210,
+              "sat_fat": -2.5,
+              "sugar": -1,
               "remove": true,
               "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
@@ -111,8 +117,10 @@
               "carbs": -2,
               "fat": -8,
               "sodium": -420,
+              "sat_fat": -5,
+              "sugar": -2,
               "remove": true,
-              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese, counted twice."
             }
           ],
           "source_url": "https://www.mcdonalds.com/us/en-us/product/quarter-pounder-with-cheese.html"
@@ -136,8 +144,10 @@
               "carbs": -2,
               "fat": -8,
               "sodium": -420,
+              "sat_fat": -5,
+              "sugar": -2,
               "remove": true,
-              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese, counted twice."
             }
           ],
           "source_url": "https://www.mcdonalds.com/dnaapp/itemDetails?country=US&language=en&showLiveData=true&item=200476"
@@ -165,6 +175,8 @@
               "carbs": -1,
               "fat": -4,
               "sodium": -210,
+              "sat_fat": -2.5,
+              "sugar": -1,
               "remove": true,
               "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
@@ -198,6 +210,8 @@
               "carbs": -1,
               "fat": -4,
               "sodium": -210,
+              "sat_fat": -2.5,
+              "sugar": -1,
               "remove": true,
               "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
             }
@@ -288,8 +302,10 @@
               "carbs": -2,
               "fat": -8,
               "sodium": -420,
+              "sat_fat": -5,
+              "sugar": -2,
               "remove": true,
-              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese, counted twice."
             }
           ]
         },
@@ -312,8 +328,10 @@
               "carbs": -2,
               "fat": -8,
               "sodium": -420,
+              "sat_fat": -5,
+              "sugar": -2,
               "remove": true,
-              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese, counted twice."
             }
           ]
         },
@@ -336,8 +354,10 @@
               "carbs": -2,
               "fat": -8,
               "sodium": -420,
+              "sat_fat": -5,
+              "sugar": -2,
               "remove": true,
-              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese."
+              "source": "Worked out from McDonald's official U.S. figures: Cheeseburger minus Hamburger = one slice of American cheese, counted twice."
             }
           ]
         },

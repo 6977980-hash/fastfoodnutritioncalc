@@ -53,7 +53,7 @@ function ffnc_su_seo_map() {
 		// Bing's top pages (Dec 2026): numbers in the title, the new "type your order" box in the description.
 		'home' => array(
 			'title' => '', // Set in ffnc_su_seo_for_current(): counting items loads every dataset.
-			'desc'  => "Type your order (\"2 cheeseburgers and large fries\") and get calories, protein, carbs, fat and sodium at once. Official data for McDonald's, Chick-fil-A, KFC, Domino's and more U.S. chains.",
+			'desc'  => "Pick a chain, then type your order (\"2 cheeseburgers and large fries\") to get calories, protein, carbs, fat and sodium. Official data for McDonald's, KFC and more.",
 		),
 		'calculators/mcdonalds-calories-calculator' => array(
 			'title' => sprintf( "McDonald's Nutrition & Calorie Calculator: Big Mac %s Cal", ffnc_su_v( 'mcdonalds', 'big-mac' ) ),
@@ -104,6 +104,43 @@ function ffnc_su_seo_map() {
 }
 
 /**
+ * Descriptions for pages where only the snippet text needs replacing. Rank
+ * Math does not read this theme's description field, so it cut the first 160
+ * characters out of the page text (Dec 2026 audit). Titles stay as they are.
+ *
+ * @return array<string,string>
+ */
+function ffnc_su_desc_map() {
+	$n = ffnc_su_brand_count();
+	return array(
+		'calories'                             => 'Look up calories, protein, carbs, fat and sodium for single fast food items, full meals and head-to-head comparisons, from official U.S. nutrition data.',
+		'diabetic-friendly-fast-food'          => 'Fast food mains with 30g of total carbs or less, with fiber, sugar, protein and sodium for each, plus the sides and drinks that add the most carbs.',
+		'fast-food-nutrition-report'           => sprintf( 'The highest-calorie and saltiest fast food items, the best protein per calorie and average calories at %d U.S. chains, from official data. Free CSV.', $n ),
+		'fast-food-day-planner'                => 'Add breakfast, lunch, dinner and snacks from different fast food chains and see the whole day\'s calories, protein and sodium against your own target.',
+		'high-protein-fast-food'               => 'Fast food mains with at least 25g of protein, ranked by protein per 100 calories, so you can see which orders give the most protein for the calories.',
+		'low-carb-fast-food'                   => 'Fast food mains with 15g of carbs or less exactly as the restaurant serves them, with calories and protein from official U.S. nutrition data.',
+		'same-craving-other-restaurant'        => 'Pick a menu item, such as a Big Mac or nuggets, and see the closest match at other fast food chains, with calories, protein and the lightest option.',
+		'small-portion-high-protein-fast-food' => 'Fast food items of 400 calories or less, ranked by protein per calorie, with an order builder for small appetites, including people taking GLP-1 medication.',
+		'vegetarian-fast-food'                 => 'Meat-free items at Taco Bell, Subway, Chipotle, Panera and other fast food chains, with calories and protein for each from official U.S. nutrition data.',
+		'what-to-order'                        => 'Enter the calories you have left and the protein you want, and get fast food orders that fit, built from McDonald\'s, Taco Bell, Subway and other menus.',
+	);
+}
+
+/** Description for the current page when it needs one of ours, or ''. */
+function ffnc_su_desc_for_current() {
+	$seo = ffnc_su_seo_for_current();
+	if ( $seo ) {
+		return $seo['desc'];
+	}
+	if ( is_category( 'uncategorized' ) ) { // Shown on the site as the nutrition guides archive.
+		return 'Plain-English guides to fast food nutrition: calorie needs, protein, sodium and smarter orders, with numbers from official U.S. restaurant data.';
+	}
+	$map  = ffnc_su_desc_map();
+	$path = ffnc_su_current_path();
+	return isset( $map[ $path ] ) ? $map[ $path ] : '';
+}
+
+/**
  * @return array{title:string,desc:string}|null
  */
 function ffnc_su_seo_for_current() {
@@ -123,17 +160,19 @@ add_filter( 'rank_math/frontend/title', function ( $title ) {
 	return $seo ? $seo['title'] : $title;
 }, 99 );
 add_filter( 'rank_math/frontend/description', function ( $desc ) {
-	$seo = ffnc_su_seo_for_current();
-	return $seo ? $seo['desc'] : $desc;
+	$own = ffnc_su_desc_for_current();
+	return $own ? $own : $desc;
 }, 99 );
 add_filter( 'rank_math/opengraph/facebook/og_title', function ( $title ) {
 	$seo = ffnc_su_seo_for_current();
 	return $seo ? $seo['title'] : $title;
 }, 99 );
-add_filter( 'rank_math/opengraph/facebook/og_description', function ( $desc ) {
-	$seo = ffnc_su_seo_for_current();
-	return $seo ? $seo['desc'] : $desc;
-}, 99 );
+foreach ( array( 'facebook/og_description', 'twitter/twitter_description' ) as $ffnc_desc_tag ) {
+	add_filter( 'rank_math/opengraph/' . $ffnc_desc_tag, function ( $desc ) {
+		$own = ffnc_su_desc_for_current();
+		return $own ? $own : $desc;
+	}, 99 );
+}
 // Theme's own head output (used when no SEO plugin is active).
 add_filter( 'pre_get_document_title', function ( $title ) {
 	if ( function_exists( 'ffnc_seo_plugin_active' ) && ffnc_seo_plugin_active() ) {

@@ -226,6 +226,13 @@ function ffnc_render_data_source_box( $slug ) {
 				}
 				?>
 			</dd></div>
+			<?php
+			// Single values can be corrected after the last full check: show both dates.
+			$updated = ffnc_changelog_latest( $slug );
+			if ( $updated && $updated > (string) $meta['last_reviewed'] ) :
+				?>
+				<div><dt><?php esc_html_e( 'Latest data update', 'ffnc' ); ?></dt><dd><time datetime="<?php echo esc_attr( $updated ); ?>"><?php echo esc_html( ffnc_format_review_date( $updated, 'F j, Y' ) ); ?></time> <?php esc_html_e( '(some values added or corrected since the last full check)', 'ffnc' ); ?></dd></div>
+			<?php endif; ?>
 			<div><dt><?php esc_html_e( 'Serving basis', 'ffnc' ); ?></dt><dd><?php echo esc_html( ! empty( $meta['serving_basis'] ) ? $meta['serving_basis'] : __( 'One standard menu serving as named.', 'ffnc' ) ); ?></dd></div>
 			<?php if ( ! empty( $meta['addon_macros'] ) ) : ?>
 				<div><dt><?php esc_html_e( 'Add-ons', 'ffnc' ); ?></dt><dd><?php echo esc_html( $meta['addon_macros'] ); ?></dd></div>

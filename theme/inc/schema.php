@@ -69,7 +69,7 @@ function ffnc_output_head_schema() {
 			'publisher'           => array( '@id' => $org_id ),
 			'isPartOf'            => array( '@id' => $site_id ),
 			'description'         => ffnc_get_seo_description(),
-			'dateModified'        => get_the_modified_date( 'c' ),
+			'dateModified'        => gmdate( 'c', ffnc_page_modified_time( get_the_ID() ) ),
 		);
 		if ( ! empty( $meta['market_label'] ) ) {
 			$app['audience'] = array(
