@@ -144,7 +144,7 @@ function ffnc_refresh_date_modified( $data, $time ) {
 }
 add_filter( 'rank_math/json_ld', function ( $data ) {
 	return is_array( $data ) && is_singular( 'page' ) ? ffnc_refresh_date_modified( $data, ffnc_page_modified_time( get_queried_object_id() ) ) : $data;
-}, 99 );
+}, PHP_INT_MAX ); // After the ffnc-seo-fixes plugin has added its calculator entry.
 
 /* Open Graph: og:updated_time and article:modified_time. */
 foreach ( array( 'og_updated_time', 'article_modified_time' ) as $ffnc_og_tag ) {
