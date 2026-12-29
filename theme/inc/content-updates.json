@@ -976,7 +976,11 @@
    }
   ],
   "meta": {
-   "_ffnc_seo_title": "Fast Food Nutrition Report 2026: Data From 18 U.S. Chains"
+   "_ffnc_seo_title": "Fast Food Nutrition Report 2027: Data From 18 U.S. Chains"
+  },
+  "title": {
+   "find": "Fast Food Nutrition Report 2026",
+   "replace": "Fast Food Nutrition Report 2027"
   }
  },
  {

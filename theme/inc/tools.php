@@ -838,8 +838,8 @@ function ffnc_tool_pages() {
 			'tool'    => '',
 		),
 		'fast-food-nutrition-report'            => array(
-			'title'   => __( 'Fast Food Nutrition Report 2026', 'ffnc' ),
-			'seo'     => __( 'Fast Food Nutrition Report 2026: Data From 18 U.S. Chains', 'ffnc' ),
+			'title'   => __( 'Fast Food Nutrition Report 2027', 'ffnc' ),
+			'seo'     => __( 'Fast Food Nutrition Report 2027: Data From 18 U.S. Chains', 'ffnc' ),
 			'desc'    => __( 'The highest-calorie and saltiest fast food items, the best protein per calorie, and average calories by chain, from official data. Free CSV download.', 'ffnc' ),
 			'content' => "<p>We keep official U.S. nutrition data for 18 fast food chains up to date for our calculators. Here is what that data says, updated automatically whenever we recheck a chain.</p>\n\n[ff_nutrition_report]",
 			'tool'    => '',
@@ -882,6 +882,26 @@ function ffnc_ensure_tool_pages() {
 	update_option( 'ffnc_tool_pages_version', FFNC_VERSION, false );
 }
 add_action( 'admin_init', 'ffnc_ensure_tool_pages' );
+
+/**
+ * Move the report page to its 2027 edition once. The title lives in the
+ * database; a title edited by hand is left alone.
+ */
+function ffnc_report_title_2027() {
+	if ( get_option( 'ffnc_report_title_2027' ) ) {
+		return;
+	}
+	update_option( 'ffnc_report_title_2027', 1 );
+	$cfg  = ffnc_tool_pages()['fast-food-nutrition-report'];
+	$page = get_page_by_path( 'fast-food-nutrition-report', OBJECT, 'page' );
+	if ( ! $page || 'Fast Food Nutrition Report 2026' !== $page->post_title ) {
+		return;
+	}
+	wp_update_post( array( 'ID' => $page->ID, 'post_title' => $cfg['title'] ) );
+	update_post_meta( $page->ID, '_ffnc_seo_title', $cfg['seo'] );
+	do_action( 'litespeed_purge_all' ); // The title also shows in links on other pages.
+}
+add_action( 'init', 'ffnc_report_title_2027', 20 );
 
 add_shortcode( 'ff_tools_hub', function () {
 	$out = '<div class="ffnc-tools-grid">';
