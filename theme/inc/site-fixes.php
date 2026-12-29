@@ -57,3 +57,17 @@ function ffnc_google_analytics() {
 	<?php
 }
 add_action( 'wp_head', 'ffnc_google_analytics', 0 );
+
+/**
+ * Purge the page cache once when the year changes, so cached pages do not
+ * keep last year's copyright line in the footer. Same UTC year as footer.php.
+ */
+function ffnc_purge_cache_on_new_year() {
+	$year = gmdate( 'Y' );
+	if ( get_option( 'ffnc_cache_year' ) === $year ) {
+		return;
+	}
+	update_option( 'ffnc_cache_year', $year );
+	do_action( 'litespeed_purge_all' ); // LiteSpeed Cache, if active.
+}
+add_action( 'init', 'ffnc_purge_cache_on_new_year' );
