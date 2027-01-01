@@ -134,7 +134,7 @@
 	</div>
 
 	<div class="ffnc-container ffnc-footer-bottom">
-		<p>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. <?php esc_html_e( 'All trademarks, logos and brand names mentioned are the property of their respective owners and are used for identification purposes only.', 'ffnc' ); ?></p>
+		<p>&copy; <span class="ffnc-year"><?php echo esc_html( gmdate( 'Y' ) ); ?></span> <?php bloginfo( 'name' ); ?>. <?php esc_html_e( 'All trademarks, logos and brand names mentioned are the property of their respective owners and are used for identification purposes only.', 'ffnc' ); ?></p>
 	</div>
 </footer>
 
