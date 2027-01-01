@@ -225,7 +225,18 @@
 		window.addEventListener('resize', update);
 	}
 
+	/* ---------------------------------------------------------------
+	 * Footer copyright year: a page cached before New Year (page cache or
+	 * host CDN) still holds the old one. Never goes below the server's year.
+	 * ------------------------------------------------------------ */
+	function initYear() {
+		var el = document.querySelector('.ffnc-year');
+		var year = new Date().getUTCFullYear();
+		if (el && year > parseInt(el.textContent, 10)) { el.textContent = String(year); }
+	}
+
 	function initAll() {
+		initYear();
 		initMenu();
 		initDropdowns();
 		initTheme();
